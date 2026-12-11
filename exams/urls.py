@@ -26,4 +26,5 @@ urlpatterns = [
         views.revision_service_view,
         name="revision_service_view",
     ),
+    path('post-data-revision/', views.revision_service_view_post, name="post_revision"),
 ]
