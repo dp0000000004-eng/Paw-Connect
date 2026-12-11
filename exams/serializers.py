@@ -1,4 +1,4 @@
-from .models import Semester, Syllabus , StudyVideo, StudyHandNote
+from .models import Semester, Syllabus , StudyVideo, StudyHandNote, PreviusPaper, RevisionModel
 from rest_framework import serializers
 import bleach
 
@@ -50,10 +50,34 @@ class StudyVideoSerializer(serializers.ModelSerializer):
 
     def validate_branch(self, value):
         return bleach.clean(value)
-    def validate_branch(self, value):
+    def validate_semester(self, value):
         return bleach.clean(value)
 
     branch = serializers.StringRelatedField()
     class Meta:
         model = StudyVideo
+        fields = ['id', 'branch', 'semseter', 'link']
+
+
+class StudyRevisionSerializer(serializers.ModelSerializer):
+    def validate_branch(self, value):
+        return bleach.clean(value)
+    def validate_semseter(self, value):
+        return bleach.clean(value)
+
+    branch = serializers.StringRelatedField()
+    class Meta:
+        model = RevisionModel
+        fields = ['id', 'branch', 'semseter', 'link']
+
+
+class StudyPreviusSerializer(serializers.ModelSerializer):
+    def validate_branch(self, value):
+        return bleach.clean(value)
+    def validate_semseter(self, value):
+        return bleach.clean(value)
+
+    branch = serializers.StringRelatedField()
+    class Meta:
+        model = PreviusPaper
         fields = ['id', 'branch', 'semseter', 'link']

@@ -1,3 +1,10 @@
-from django.test import TestCase
+from django.test import SimpleTestCase
 
-# Create your tests here.
+
+class NoticesAppTests(SimpleTestCase):
+    def test_app_modules_import(self):
+        from notices import models, urls, views
+
+        self.assertIsNotNone(models)
+        self.assertIsNotNone(urls)
+        self.assertIsNotNone(views)

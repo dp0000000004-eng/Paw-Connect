@@ -1,117 +1,300 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<meta name="theme-color" content="#10131c">
-	<title>Revision</title>
-	<style>
-		* { box-sizing: border-box; }
-		body {
-			min-height: 100vh;
-			margin: 0;
-			display: grid;
-			place-items: center;
-			padding: 24px;
-			color: #f7f7fb;
-			background: radial-gradient(ellipse at 18% 18%, #5148a633, transparent 42%),
-									radial-gradient(ellipse at 85% 82%, #2bbca426, transparent 38%), #10131c;
-			font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-		}
-		main {
-			width: min(100%, 760px);
-			padding: clamp(36px, 8vw, 76px);
-			text-align: center;
-			border: 1px solid #ffffff1a;
-			border-radius: 28px;
-			background: linear-gradient(145deg, #ffffff12, #ffffff05);
-			box-shadow: 0 30px 100px #00000059;
-			backdrop-filter: blur(18px);
-		}
-		.brand {
-			display: inline-flex;
-			align-items: center;
-			gap: 10px;
-			margin-bottom: 48px;
-			color: #d3d5e0;
-			font-size: 13px;
-			font-weight: 700;
-			letter-spacing: .13em;
-			text-transform: uppercase;
-		}
-		.brand-mark {
-			display: grid;
-			width: 30px;
-			height: 30px;
-			place-items: center;
-			border-radius: 10px;
-			color: #10131c;
-			background: #a9f0d7;
-			font-size: 17px;
-		}
-		.eyebrow {
-			margin: 0 0 16px;
-			color: #a9f0d7;
-			font-size: 12px;
-			font-weight: 700;
-			letter-spacing: .18em;
-			text-transform: uppercase;
-		}
-		h1 {
-			margin: 0;
-			font-size: clamp(42px, 8vw, 76px);
-			line-height: .98;
-			letter-spacing: -.065em;
-		}
-		h1 span { color: #a9f0d7; }
-		.description {
-			max-width: 440px;
-			margin: 24px auto 32px;
-			color: #a6a9b8;
-			font-size: 16px;
-			line-height: 1.7;
-		}
-		.coming-soon {
-			display: inline-flex;
-			align-items: center;
-			gap: 10px;
-			padding: 15px 23px;
-			border: 1px solid #a9f0d759;
-			border-radius: 999px;
-			color: #c9f8e6;
-			background: #a9f0d71a;
-            text-decoration: none;
-			font: inherit;
-			font-size: 14px;
-			font-weight: 700;
-			letter-spacing: .02em;
-			cursor: pointer;
-		}
-		.status-dot {
-			width: 8px;
-			height: 8px;
-			border-radius: 50%;
-			background: #a9f0d7;
-			box-shadow: 0 0 14px #a9f0d7bf;
-		}
-		.footer { margin: 48px 0 0; color: #777b8c; font-size: 12px; }
-		@media (max-width: 520px) {
-			body { padding: 16px; }
-			main { border-radius: 22px; }
-			.brand { margin-bottom: 40px; }
-		}
-	</style>
-</head>
-<body>
-	<main>
-		<div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> Paw Connect</div>
-		<p class="eyebrow">A better way to study</p>
-		<h1>Revision<br><span>reimagined.</span></h1>
-		<p class="description">A fresh space for your notes and exam prep is on its way. We’re putting the finishing touches on it.</p>
-		<a href="{% url 'user:home' %}" class="coming-soon" type="button" disabled aria-label="Study notes feature coming soon">
-			<span class="status-dot" aria-hidden="true"></span> Back To Page
-        </a>
-		<p class="footer">Made for curious minds and their favorite companions.</p>
-	</main>
-</body>
-</html>
+{% extends 'layout.html' %}
+
+{% block title %}Quick Revision{% endblock %}
+
+{% block style %}
+<style>
+  .revision-page {
+    --revision-surface: #071d46;
+    --revision-line: rgba(255, 255, 255, .14);
+    --revision-text: #f8faff;
+    --revision-muted: #b8c5d9;
+    --revision-accent: #f4bd32;
+    --revision-teal: #45c3e6;
+    width: min(1040px, 92%);
+    margin: 0 auto;
+    padding: 38px 0 56px;
+    color: var(--revision-text);
+  }
+  .revision-page h1 {
+    margin: 0 0 6px;
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+  }
+  .revision-subtitle { margin: 0 0 24px; color: var(--revision-muted); }
+  .revision-tools { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; }
+  .revision-search {
+    flex: 1;
+    padding: 11px 14px;
+    color: var(--revision-text);
+    background: var(--revision-surface);
+    border: 1px solid var(--revision-line);
+    border-radius: 10px;
+    font: inherit;
+  }
+  .revision-count { color: var(--revision-muted); white-space: nowrap; }
+  .revision-state, .revision-error { padding: 28px 0; color: var(--revision-muted); text-align: center; }
+  .revision-error {
+    margin-bottom: 20px;
+    border-left: 3px solid var(--revision-accent);
+    background: var(--revision-surface);
+    text-align: left;
+  }
+  .revision-error button {
+    margin-left: 8px;
+    padding: 0;
+    color: var(--revision-teal);
+    background: none;
+    border: 0;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .revision-block { margin-bottom: 36px; }
+  .revision-heading {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .revision-heading h2 { margin: 0; }
+  .revision-semester {
+    padding: 1px 10px;
+    color: var(--revision-accent);
+    border: 1px solid var(--revision-accent);
+    border-radius: 999px;
+    font-size: .82rem;
+  }
+  .revision-category { margin-bottom: 20px; }
+  .revision-category h3 { color: var(--revision-muted); font-size: 1rem; }
+  .revision-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+  }
+  .revision-card {
+    padding: 16px;
+    background: var(--revision-surface);
+    border: 1px solid var(--revision-line);
+    border-left: 3px solid var(--revision-teal);
+    border-radius: 12px;
+  }
+  .revision-card a {
+    color: var(--revision-text);
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .revision-card a:hover { color: var(--revision-accent); text-decoration: underline; }
+  .revision-card small {
+    display: block;
+    margin-top: 6px;
+    color: var(--revision-muted);
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 520px) {
+    .revision-tools { align-items: stretch; flex-direction: column; }
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<main
+  class="revision-page"
+  id="revisionRoot"
+  data-api="{% url 'exam:revision_service_view' branch_id %}"
+>
+  <h1 id="revisionTitle">
+    {% if branch %}{{ branch.name }} quick revision{% else %}Quick revision{% endif %}
+  </h1>
+  <p class="revision-subtitle">Browse concise revision resources by semester and topic.</p>
+  <div class="revision-tools">
+    <input
+      id="revisionSearch"
+      class="revision-search"
+      type="search"
+      placeholder="Search revision resources"
+      aria-label="Search revision resources"
+    >
+    <span id="revisionCount" class="revision-count" aria-live="polite"></span>
+  </div>
+  <div id="revisionError" class="revision-error" hidden></div>
+  <div id="revisionState" class="revision-state">Loading revision resources...</div>
+  <div id="revisionContent"></div>
+</main>
+
+<script>
+(function () {
+  const root = document.getElementById("revisionRoot");
+  const apiUrl = root.dataset.api;
+  const searchInput = document.getElementById("revisionSearch");
+  const count = document.getElementById("revisionCount");
+  const errorBox = document.getElementById("revisionError");
+  const state = document.getElementById("revisionState");
+  const content = document.getElementById("revisionContent");
+  const title = document.getElementById("revisionTitle");
+  let resources = [];
+
+  function isSafeUrl(value) {
+    try {
+      const protocol = new URL(value, window.location.href).protocol;
+      return protocol === "http:" || protocol === "https:";
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function parseLinks(value) {
+    if (typeof value === "string") {
+      try {
+        value = JSON.parse(value);
+      } catch (error) {
+        return {};
+      }
+    }
+    return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  }
+
+  function pretty(value) {
+    const text = String(value).replace(/_/g, " ").trim();
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  function normalize(payload) {
+    const records = Array.isArray(payload) ? payload : [];
+    return records.map((record) => {
+      const categories = {};
+      Object.entries(parseLinks(record.link)).forEach(([key, items]) => {
+        const validItems = (Array.isArray(items) ? items : [])
+          .map((item) => {
+            if (typeof item === "string") {
+              return { title: item, url: item };
+            }
+            return {
+              title: item && item.title ? item.title : "Untitled resource",
+              url: item && item.url ? item.url : "",
+            };
+          })
+          .filter((item) => item.url && isSafeUrl(item.url));
+        if (validItems.length) categories[key] = validItems;
+      });
+      return {
+        branch: record.branch || "",
+        semester: record.semseter ?? record.semester,
+        categories,
+      };
+    }).filter((record) => Object.keys(record.categories).length);
+  }
+
+  function render() {
+    const term = searchInput.value.trim().toLowerCase();
+    content.replaceChildren();
+    let visibleCount = 0;
+
+    resources.forEach((resource) => {
+      const section = document.createElement("section");
+      section.className = "revision-block";
+
+      const heading = document.createElement("div");
+      heading.className = "revision-heading";
+      heading.append(Object.assign(document.createElement("h2"), {
+        textContent: resource.branch || "Revision resources",
+      }));
+      if (resource.semester !== undefined && resource.semester !== null) {
+        heading.append(Object.assign(document.createElement("span"), {
+          className: "revision-semester",
+          textContent: "Semester " + resource.semester,
+        }));
+      }
+      section.append(heading);
+
+      let hasVisibleItems = false;
+      Object.entries(resource.categories).forEach(([key, items]) => {
+        const filtered = items.filter((item) =>
+          item.title.toLowerCase().includes(term)
+        );
+        if (!filtered.length) return;
+
+        hasVisibleItems = true;
+        visibleCount += filtered.length;
+        const category = document.createElement("section");
+        category.className = "revision-category";
+        category.append(Object.assign(document.createElement("h3"), {
+          textContent: pretty(key),
+        }));
+
+        const grid = document.createElement("div");
+        grid.className = "revision-grid";
+        filtered.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "revision-card";
+          const link = document.createElement("a");
+          link.href = item.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = item.title;
+          card.append(link);
+          card.append(Object.assign(document.createElement("small"), {
+            textContent: item.url,
+          }));
+          grid.append(card);
+        });
+        category.append(grid);
+        section.append(category);
+      });
+
+      if (hasVisibleItems) content.append(section);
+    });
+
+    count.textContent = visibleCount + (visibleCount === 1 ? " resource" : " resources");
+    state.hidden = visibleCount > 0;
+    if (!visibleCount) {
+      state.textContent = resources.length
+        ? "No revision resources match your search."
+        : "No revision resources have been added for this department yet.";
+    }
+  }
+
+  function showError(error) {
+    errorBox.hidden = false;
+    errorBox.replaceChildren(
+      document.createTextNode("Could not load revision resources (" + error.message + "). "),
+    );
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.textContent = "Retry";
+    retry.addEventListener("click", load);
+    errorBox.append(retry);
+    resources = [];
+    render();
+  }
+
+  async function load() {
+    errorBox.hidden = true;
+    state.hidden = false;
+    state.textContent = "Loading revision resources...";
+    content.replaceChildren();
+
+    try {
+      const response = await fetch(apiUrl, {
+        headers: {
+          Accept: "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+        },
+      });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      resources = normalize(await response.json());
+      if (resources[0] && resources[0].branch) {
+        title.textContent = resources[0].branch + " quick revision";
+      }
+      render();
+    } catch (error) {
+      showError(error);
+    }
+  }
+
+  searchInput.addEventListener("input", render);
+  load();
+})();
+</script>
+{% endblock %}

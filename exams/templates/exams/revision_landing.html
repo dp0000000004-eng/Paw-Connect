@@ -1,0 +1,11 @@
+{% extends 'layout.html' %}
+
+{% block title %}Quick Revision{% endblock %}
+
+{% block body %}
+<main class="page">
+    <h1>Quick Revision</h1>
+    <p>Choose a department to browse available revision resources.</p>
+    <a href="{% url 'exam:dept_revision' %}" class="button-link">Choose a department</a>
+</main>
+{% endblock %}
