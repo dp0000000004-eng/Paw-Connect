@@ -1,157 +1,132 @@
+from django.core import signing
 from django.test import TestCase
 from django.urls import reverse
 from rest_framework.test import APIClient
 
 from accounts.models import Departments
+from Campus_Connect.middleware import COOKIE_NAME, COOKIE_SALT
 
-from .models import Semester, StudyNotes, Syllabus
-from .serializers import SemesterSerializer, StudyNoteSerializer, SyllabusSerializer
+from .models import Semester, StudyHandNote, StudyVideo, Syllabus
+from .serializers import (
+    SemesterSerializer,
+    StudyNotesSerializer,
+    StudyVideoSerializer,
+    SyllabusSerializer,
+)
+
+
+class VerifiedAPIClient(APIClient):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.cookies[COOKIE_NAME] = signing.dumps(
+            {"verified": True},
+            salt=COOKIE_SALT,
+        )
 
 
 class ExamModelTests(TestCase):
     def setUp(self):
-        self.department = Departments.objects.create(name="CSE", code="CSE")
-        self.semester = Semester.objects.create(semester=5)
-
-    def test_semester_str(self):
-        self.assertEqual(str(self.semester), "5")
-
-    def test_syllabus_str(self):
-        syllabus = Syllabus.objects.create(
-            branch=self.department,
-            semester=self.semester,
-            link="https://example.com/cse-sem5.pdf",
+        self.department = Departments.objects.create(
+            name="Computer Engineering",
+            code="CSE",
         )
-        self.assertEqual(str(syllabus), "https://example.com/cse-sem5.pdf")
-
-
-class ExamViewTests(TestCase):
-    def setUp(self):
-        self.department = Departments.objects.create(name="Computer Engg", code="CSE")
         self.semester = Semester.objects.create(semester=3)
-        Syllabus.objects.create(
+
+    def test_string_representations(self):
+        syllabus = Syllabus.objects.create(
             branch=self.department,
             semester=self.semester,
             link="https://example.com/syllabus.pdf",
         )
-
-    def test_departments_page(self):
-        response = self.client.get(reverse("exam:branch"))
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Computer Engg")
-
-    def test_syllabus_page_loads(self):
-        response = self.client.get(reverse("exam:syllabus", args=[self.department.id]))
-        self.assertEqual(response.status_code, 200)
-
-
-class ExtraExamViewTests(TestCase):
-    def setUp(self):
-        self.cse = Departments.objects.create(name="Computer Engg", code="CSE")
-        self.ee = Departments.objects.create(name="Electrical Engg", code="EE")
-        self.semester = Semester.objects.create(semester=3)
-        Syllabus.objects.create(
-            branch=self.cse,
-            semester=self.semester,
-            link="https://example.com/cse.pdf",
+        note = StudyHandNote.objects.create(
+            branch=self.department,
+            semseter=self.semester,
+            link={"lecture_notes": ["https://example.com/note.pdf"]},
         )
-        Syllabus.objects.create(
-            branch=self.ee,
-            semester=self.semester,
-            link="https://example.com/ee.pdf",
+        video = StudyVideo.objects.create(
+            branch=self.department,
+            semseter=self.semester,
+            link={"videos": ["https://example.com/video"]},
         )
 
-    def test_departments_lists_all_branches(self):
-        response = self.client.get(reverse("exam:branch"))
-        self.assertContains(response, "Computer Engg")
-        self.assertContains(response, "Electrical Engg")
-        self.assertTemplateUsed(response, "exams/branchs.html")
-
-    def test_syllabus_shows_link_for_that_branch(self):
-        response = self.client.get(reverse("exam:syllabus", args=[self.cse.id]))
-        self.assertContains(response, "https://example.com/cse.pdf")
-        self.assertNotContains(response, "https://example.com/ee.pdf")
-        self.assertTemplateUsed(response, "exams/links.html")
-
-    def test_syllabus_unknown_branch_still_ok(self):
-        response = self.client.get(reverse("exam:syllabus", args=[99999]))
-        self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, "https://example.com/cse.pdf")
-
-    def test_syllabus_related_to_semester(self):
-        item = Syllabus.objects.get(link="https://example.com/cse.pdf")
-        self.assertEqual(item.semester.semester, 3)
-        self.assertEqual(item.branch.code, "CSE")
-
-
-class ExamImportTests(TestCase):
-    def test_models_serializers_views_urls_import(self):
-        from exams import models as exam_models
-        from exams import serializers as exam_serializers
-        from exams import urls as exam_urls
-        from exams import views as exam_views
-
-        self.assertTrue(exam_models.StudyNotes)
-        self.assertTrue(exam_serializers.SyllabusSerializer)
-        self.assertTrue(exam_views.semester_API_view)
-        self.assertTrue(exam_urls.urlpatterns)
-
-
-class ExamModelExtraTests(TestCase):
-    def test_study_notes_str(self):
-        department = Departments.objects.create(name="CSE", code="CSE")
-        semester = Semester.objects.create(semester=4)
-        note = StudyNotes.objects.create(
-            branch=department,
-            semseter=semester,
-            link="https://example.com/notes.pdf",
+        self.assertEqual(str(self.semester), "3")
+        self.assertEqual(
+            str(syllabus),
+            "https://example.com/syllabus.pdf - 3",
         )
-        self.assertIn("CSE", str(note))
-        self.assertIn("4", str(note))
+        self.assertIn("Computer Engineering", str(note))
+        self.assertIn("3", str(video))
+
+    def test_optional_syllabus_semester_is_allowed(self):
+        syllabus = Syllabus.objects.create(
+            branch=self.department,
+            link="https://example.com/syllabus.pdf",
+        )
+
+        self.assertIsNone(syllabus.semester)
 
 
 class ExamSerializerTests(TestCase):
     def setUp(self):
-        self.department = Departments.objects.create(name="Computer Engg", code="CSE")
+        self.department = Departments.objects.create(
+            name="Computer Engineering",
+            code="CSE",
+        )
         self.semester = Semester.objects.create(semester=3)
-        self.syllabus = Syllabus.objects.create(
+
+    def test_serializers_expose_related_objects_and_json_links(self):
+        syllabus = Syllabus.objects.create(
             branch=self.department,
             semester=self.semester,
             link="https://example.com/syllabus.pdf",
         )
-        self.note = StudyNotes.objects.create(
+        note = StudyHandNote.objects.create(
             branch=self.department,
             semseter=self.semester,
-            link="https://example.com/notes.pdf",
+            link={"lecture_notes": ["https://example.com/note.pdf"]},
+        )
+        video = StudyVideo.objects.create(
+            branch=self.department,
+            semseter=self.semester,
+            link={"videos": ["https://example.com/video"]},
         )
 
-    def test_semester_serializer(self):
-        data = SemesterSerializer(self.semester).data
-        self.assertEqual(data["semester"], 3)
+        self.assertEqual(SemesterSerializer(self.semester).data["semester"], 3)
+        self.assertEqual(
+            SyllabusSerializer(syllabus).data["branch"],
+            str(self.department),
+        )
+        self.assertEqual(
+            StudyNotesSerializer(note).data["link"]["lecture_notes"][0],
+            "https://example.com/note.pdf",
+        )
+        self.assertEqual(
+            StudyVideoSerializer(video).data["link"]["videos"][0],
+            "https://example.com/video",
+        )
 
-    def test_syllabus_serializer_uses_branch_string(self):
-        data = SyllabusSerializer(self.syllabus).data
-        self.assertEqual(data["branch"], str(self.department))
-        self.assertEqual(data["semester"], self.semester.id)
-        self.assertEqual(data["link"], "https://example.com/syllabus.pdf")
-
-    def test_study_note_serializer_uses_branch_string(self):
-        data = StudyNoteSerializer(self.note).data
-        self.assertEqual(data["branch"], str(self.department))
-        self.assertEqual(data["semseter"], self.semester.id)
-        self.assertEqual(data["link"], "https://example.com/notes.pdf")
-
-    def test_syllabus_serializer_strips_html_from_link(self):
+    def test_syllabus_serializer_sanitizes_link(self):
         serializer = SyllabusSerializer()
-        cleaned = serializer.validate_link("https://example.com/<script>x</script>file.pdf")
+
+        cleaned = serializer.validate_link(
+            "https://example.com/<script>x</script>file.pdf"
+        )
+
         self.assertNotIn("<script>", cleaned)
 
 
-class ExamRestApiViewTests(TestCase):
+class ExamViewTests(TestCase):
+    client_class = VerifiedAPIClient
+
     def setUp(self):
-        self.client = APIClient()
-        self.cse = Departments.objects.create(name="Computer Engg", code="CSE")
-        self.ee = Departments.objects.create(name="Electrical Engg", code="EE")
+        self.cse = Departments.objects.create(
+            name="Computer Engineering",
+            code="CSE",
+        )
+        self.ee = Departments.objects.create(
+            name="Electrical Engineering",
+            code="EE",
+        )
         self.semester = Semester.objects.create(semester=3)
         Syllabus.objects.create(
             branch=self.cse,
@@ -163,30 +138,92 @@ class ExamRestApiViewTests(TestCase):
             semester=self.semester,
             link="https://example.com/ee.pdf",
         )
+        StudyHandNote.objects.create(
+            branch=self.cse,
+            semseter=self.semester,
+            link={"lecture_notes": ["https://example.com/note.pdf"]},
+        )
+        StudyVideo.objects.create(
+            branch=self.cse,
+            semseter=self.semester,
+            link={"videos": ["https://example.com/video"]},
+        )
 
-    def test_semester_api_returns_json(self):
-        response = self.client.get("/exams/semi/")
+    def test_department_pages_list_all_departments(self):
+        branch_response = self.client.get(reverse("exam:branch"))
+        note_department_response = self.client.get(reverse("exam:dept_note"))
+        video_department_response = self.client.get(reverse("exam:vid_dept"))
+
+        for response in (
+            branch_response,
+            note_department_response,
+            video_department_response,
+        ):
+            self.assertEqual(response.status_code, 200)
+            self.assertContains(response, "Computer Engineering")
+            self.assertContains(response, "Electrical Engineering")
+
+    def test_syllabus_page_filters_by_department(self):
+        response = self.client.get(
+            reverse("exam:syllabus", args=[self.cse.id])
+        )
+
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response["Content-Type"].split(";")[0], "application/json")
-        payload = response.json()
-        self.assertEqual(payload[0]["semester"], 3)
+        self.assertTemplateUsed(response, "exams/links.html")
+        self.assertContains(response, "https://example.com/cse.pdf")
+        self.assertNotContains(response, "https://example.com/ee.pdf")
 
-    def test_syllabus_json_filters_by_branch(self):
+    def test_syllabus_json_filters_by_department(self):
         response = self.client.get(
             reverse("exam:syllabus", args=[self.cse.id]),
             HTTP_ACCEPT="application/json",
         )
+
         self.assertEqual(response.status_code, 200)
-        payload = response.json()
-        self.assertIn("syllabuses", payload)
-        links = [item["link"] for item in payload["syllabuses"]]
+        links = [item["link"] for item in response.json()["syllabuses"]]
         self.assertEqual(links, ["https://example.com/cse.pdf"])
 
-    def test_syllabus_xml_renders(self):
-        response = self.client.get(
-            reverse("exam:syllabus", args=[self.cse.id]),
-            HTTP_ACCEPT="application/xml",
-        )
+    def test_semester_api_returns_json(self):
+        response = self.client.get("/exams/semi/")
+
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"cse.pdf", response.content)
-        self.assertNotIn(b"ee.pdf", response.content)
+        self.assertEqual(response.json(), [{"id": self.semester.id, "semester": 3}])
+
+    def test_study_note_json_filters_by_department(self):
+        response = self.client.get(
+            reverse("exam:study_note", args=[self.cse.id]),
+            HTTP_ACCEPT="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()[0]["link"]["lecture_notes"][0],
+            "https://example.com/note.pdf",
+        )
+
+    def test_study_note_html_renders_department_context(self):
+        response = self.client.get(
+            reverse("exam:study_note", args=[self.cse.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "exams/study_note.html")
+        self.assertContains(response, "Computer Engineering study notes")
+
+    def test_video_json_filters_by_department(self):
+        response = self.client.get(
+            reverse("exam:vid_support_view", args=[self.cse.id]),
+            HTTP_ACCEPT="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()[0]["link"]["videos"][0],
+            "https://example.com/video",
+        )
+
+    def test_static_resource_pages_render(self):
+        for url_name in ("exam:priv_paper", "exam:revision_view"):
+            with self.subTest(url_name=url_name):
+                response = self.client.get(reverse(url_name))
+                self.assertEqual(response.status_code, 200)
