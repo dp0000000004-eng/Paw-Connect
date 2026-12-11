@@ -6,7 +6,7 @@ from rest_framework.test import APIClient
 from accounts.models import Departments
 from Campus_Connect.middleware import COOKIE_NAME, COOKIE_SALT
 
-from .models import Semester, StudyHandNote, StudyVideo, Syllabus
+from .models import PreviusPaper, RevisionModel, Semester, StudyHandNote, StudyVideo, Syllabus
 from .serializers import (
     SemesterSerializer,
     StudyNotesSerializer,
@@ -148,16 +148,30 @@ class ExamViewTests(TestCase):
             semseter=self.semester,
             link={"videos": ["https://example.com/video"]},
         )
+        RevisionModel.objects.create(
+            branch=self.cse,
+            semseter=self.semester,
+            link={"key_topics": [{"title": "Pointers", "url": "https://example.com/pointers"}]},
+        )
+        PreviusPaper.objects.create(
+            branch=self.cse,
+            semseter=self.semester,
+            link={"question_papers": [{"title": "CSE 2025", "url": "https://example.com/cse-2025.pdf"}]},
+        )
 
     def test_department_pages_list_all_departments(self):
         branch_response = self.client.get(reverse("exam:branch"))
         note_department_response = self.client.get(reverse("exam:dept_note"))
         video_department_response = self.client.get(reverse("exam:vid_dept"))
+        revision_department_response = self.client.get(reverse("exam:dept_revision"))
+        previous_paper_department_response = self.client.get(reverse("exam:previus_dept"))
 
         for response in (
             branch_response,
             note_department_response,
             video_department_response,
+            revision_department_response,
+            previous_paper_department_response,
         ):
             self.assertEqual(response.status_code, 200)
             self.assertContains(response, "Computer Engineering")
@@ -221,6 +235,48 @@ class ExamViewTests(TestCase):
             response.json()[0]["link"]["videos"][0],
             "https://example.com/video",
         )
+
+    def test_revision_json_filters_by_department(self):
+        response = self.client.get(
+            reverse("exam:revision_service_view", args=[self.cse.id]),
+            HTTP_ACCEPT="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()[0]["link"]["key_topics"][0]["title"],
+            "Pointers",
+        )
+
+    def test_revision_html_renders_department_context(self):
+        response = self.client.get(
+            reverse("exam:revision_service_view", args=[self.cse.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "exams/revision.html")
+        self.assertContains(response, "Computer Engineering quick revision")
+
+    def test_previous_paper_json_filters_by_department(self):
+        response = self.client.get(
+            reverse("exam:previus_support_view", args=[self.cse.id]),
+            HTTP_ACCEPT="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()[0]["link"]["question_papers"][0]["title"],
+            "CSE 2025",
+        )
+
+    def test_previous_paper_html_renders_department_context(self):
+        response = self.client.get(
+            reverse("exam:previus_support_view", args=[self.cse.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "exams/previous_paper.html")
+        self.assertContains(response, "Computer Engineering previous papers")
 
     def test_static_resource_pages_render(self):
         for url_name in ("exam:priv_paper", "exam:revision_view"):

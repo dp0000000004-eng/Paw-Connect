@@ -1,0 +1,287 @@
+{% extends 'layout.html' %}
+
+{% block title %}Previous Papers{% endblock %}
+
+{% block style %}
+<style>
+  .paper-page {
+    --paper-surface: #071d46;
+    --paper-line: rgba(255, 255, 255, .14);
+    --paper-text: #f8faff;
+    --paper-muted: #b8c5d9;
+    --paper-accent: #f4bd32;
+    --paper-teal: #45c3e6;
+    width: min(1040px, 92%);
+    margin: 0 auto;
+    padding: 38px 0 56px;
+    color: var(--paper-text);
+  }
+  .paper-page h1 { margin: 0 0 6px; font-size: clamp(1.7rem, 4vw, 2.4rem); }
+  .paper-subtitle { margin: 0 0 24px; color: var(--paper-muted); }
+  .paper-tools { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; }
+  .paper-search {
+    flex: 1;
+    padding: 11px 14px;
+    color: var(--paper-text);
+    background: var(--paper-surface);
+    border: 1px solid var(--paper-line);
+    border-radius: 10px;
+    font: inherit;
+  }
+  .paper-count { color: var(--paper-muted); white-space: nowrap; }
+  .paper-state, .paper-error { padding: 28px 0; color: var(--paper-muted); text-align: center; }
+  .paper-error {
+    margin-bottom: 20px;
+    border-left: 3px solid var(--paper-accent);
+    background: var(--paper-surface);
+    text-align: left;
+  }
+  .paper-error button {
+    margin-left: 8px;
+    padding: 0;
+    color: var(--paper-teal);
+    background: none;
+    border: 0;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .paper-block { margin-bottom: 36px; }
+  .paper-heading {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .paper-heading h2 { margin: 0; }
+  .paper-semester {
+    padding: 1px 10px;
+    color: var(--paper-accent);
+    border: 1px solid var(--paper-accent);
+    border-radius: 999px;
+    font-size: .82rem;
+  }
+  .paper-category { margin-bottom: 20px; }
+  .paper-category h3 { color: var(--paper-muted); font-size: 1rem; }
+  .paper-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+  }
+  .paper-card {
+    padding: 16px;
+    background: var(--paper-surface);
+    border: 1px solid var(--paper-line);
+    border-left: 3px solid var(--paper-teal);
+    border-radius: 12px;
+  }
+  .paper-card a {
+    color: var(--paper-text);
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .paper-card a:hover { color: var(--paper-accent); text-decoration: underline; }
+  .paper-card small {
+    display: block;
+    margin-top: 6px;
+    color: var(--paper-muted);
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 520px) {
+    .paper-tools { align-items: stretch; flex-direction: column; }
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<main class="paper-page" id="paperRoot" data-api="{% url 'exam:previus_support_view' branch_id %}">
+  <h1 id="paperTitle">
+    {% if branch %}{{ branch.name }} previous papers{% else %}Previous papers{% endif %}
+  </h1>
+  <p class="paper-subtitle">Browse previous year question papers by semester and category.</p>
+  <div class="paper-tools">
+    <input
+      id="paperSearch"
+      class="paper-search"
+      type="search"
+      placeholder="Search previous papers"
+      aria-label="Search previous papers"
+    >
+    <span id="paperCount" class="paper-count" aria-live="polite"></span>
+  </div>
+  <div id="paperError" class="paper-error" hidden></div>
+  <div id="paperState" class="paper-state">Loading previous papers...</div>
+  <div id="paperContent"></div>
+</main>
+
+<script>
+(function () {
+  const root = document.getElementById("paperRoot");
+  const apiUrl = root.dataset.api;
+  const searchInput = document.getElementById("paperSearch");
+  const count = document.getElementById("paperCount");
+  const errorBox = document.getElementById("paperError");
+  const state = document.getElementById("paperState");
+  const content = document.getElementById("paperContent");
+  const title = document.getElementById("paperTitle");
+  let papers = [];
+
+  function isSafeUrl(value) {
+    try {
+      const protocol = new URL(value, window.location.href).protocol;
+      return protocol === "http:" || protocol === "https:";
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function parseLinks(value) {
+    if (typeof value === "string") {
+      try {
+        value = JSON.parse(value);
+      } catch (error) {
+        return {};
+      }
+    }
+    return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  }
+
+  function pretty(value) {
+    const text = String(value).replace(/_/g, " ").trim();
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  function normalize(payload) {
+    return (Array.isArray(payload) ? payload : []).map((record) => {
+      const categories = {};
+      Object.entries(parseLinks(record.link)).forEach(([key, items]) => {
+        const validItems = (Array.isArray(items) ? items : [])
+          .map((item) => {
+            if (typeof item === "string") return { title: item, url: item };
+            return {
+              title: item && item.title ? item.title : "Untitled paper",
+              url: item && item.url ? item.url : "",
+            };
+          })
+          .filter((item) => item.url && isSafeUrl(item.url));
+        if (validItems.length) categories[key] = validItems;
+      });
+      return {
+        branch: record.branch || "",
+        semester: record.semseter ?? record.semester,
+        categories,
+      };
+    }).filter((record) => Object.keys(record.categories).length);
+  }
+
+  function render() {
+    const term = searchInput.value.trim().toLowerCase();
+    content.replaceChildren();
+    let visibleCount = 0;
+
+    papers.forEach((paper) => {
+      const section = document.createElement("section");
+      section.className = "paper-block";
+      const heading = document.createElement("div");
+      heading.className = "paper-heading";
+      heading.append(Object.assign(document.createElement("h2"), {
+        textContent: paper.branch || "Previous papers",
+      }));
+      if (paper.semester !== undefined && paper.semester !== null) {
+        heading.append(Object.assign(document.createElement("span"), {
+          className: "paper-semester",
+          textContent: "Semester " + paper.semester,
+        }));
+      }
+      section.append(heading);
+
+      let hasVisibleItems = false;
+      Object.entries(paper.categories).forEach(([key, items]) => {
+        const filtered = items.filter((item) => item.title.toLowerCase().includes(term));
+        if (!filtered.length) return;
+
+        hasVisibleItems = true;
+        visibleCount += filtered.length;
+        const category = document.createElement("section");
+        category.className = "paper-category";
+        category.append(Object.assign(document.createElement("h3"), {
+          textContent: pretty(key),
+        }));
+
+        const grid = document.createElement("div");
+        grid.className = "paper-grid";
+        filtered.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "paper-card";
+          const link = document.createElement("a");
+          link.href = item.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = item.title;
+          card.append(link);
+          card.append(Object.assign(document.createElement("small"), {
+            textContent: item.url,
+          }));
+          grid.append(card);
+        });
+        category.append(grid);
+        section.append(category);
+      });
+
+      if (hasVisibleItems) content.append(section);
+    });
+
+    count.textContent = visibleCount + (visibleCount === 1 ? " paper" : " papers");
+    state.hidden = visibleCount > 0;
+    if (!visibleCount) {
+      state.textContent = papers.length
+        ? "No previous papers match your search."
+        : "No previous papers have been added for this department yet.";
+    }
+  }
+
+  function showError(error) {
+    errorBox.hidden = false;
+    errorBox.replaceChildren(
+      document.createTextNode("Could not load previous papers (" + error.message + "). ")
+    );
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.textContent = "Retry";
+    retry.addEventListener("click", load);
+    errorBox.append(retry);
+    papers = [];
+    render();
+  }
+
+  async function load() {
+    errorBox.hidden = true;
+    state.hidden = false;
+    state.textContent = "Loading previous papers...";
+    content.replaceChildren();
+
+    try {
+      const response = await fetch(apiUrl, {
+        headers: {
+          Accept: "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+        },
+      });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      papers = normalize(await response.json());
+      if (papers[0] && papers[0].branch) {
+        title.textContent = papers[0].branch + " previous papers";
+      }
+      render();
+    } catch (error) {
+      showError(error);
+    }
+  }
+
+  searchInput.addEventListener("input", render);
+  load();
+})();
+</script>
+{% endblock %}

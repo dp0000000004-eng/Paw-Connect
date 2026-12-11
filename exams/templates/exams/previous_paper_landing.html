@@ -1,0 +1,11 @@
+{% extends 'layout.html' %}
+
+{% block title %}Previous Papers{% endblock %}
+
+{% block body %}
+<main class="page">
+    <h1>Previous Papers</h1>
+    <p>Choose a department to browse available previous year question papers.</p>
+    <a href="{% url 'exam:previus_dept' %}" class="button-link">Choose a department</a>
+</main>
+{% endblock %}
