@@ -11,6 +11,7 @@ from .models import StudyVideo, StudyHandNote
 from .serializers import StudyVideoSerializer, StudyNotesSerializer
 from .models import PreviusPaper, RevisionModel
 from .serializers import StudyPreviusSerializer, StudyRevisionSerializer
+from rest_framework import status
 
 
 def departments(request):
@@ -173,3 +174,28 @@ def revision_service_view(request, branch_id):
             template_name="exams/revision.html"
         )
     return Response(payload)
+
+@api_view(['GET', 'POST'])
+@renderer_classes([BrowsableAPIRenderer, JSONRenderer])
+def revision_service_view_post(request):
+
+    if request.method == 'POST':
+        postRevisionSerializer = StudyRevisionSerializer(data=request.data, many=True)
+        postRevisionSerializer.is_valid(raise_exception=True)
+        postRevisionSerializer.save()
+        return Response(postRevisionSerializer.data, status.HTTP_201_CREATED)
+
+@api_view(['GET', 'POST'])
+@renderer_classes([BrowsableAPIRenderer, JSONRenderer])
+def previus_support_view(request):
+
+    if request.method == "GET":
+        data = PreviusPaper.objects.all()
+        dataSerializer = StudyPreviusSerializer(data, many=True)
+        return Response(dataSerializer.data)
+
+    if request.method == 'POST':
+        postPreviusSerializer = StudyPreviusSerializer(data=request.data, many=True)
+        postPreviusSerializer.is_valid(raise_exception=True)
+        postPreviusSerializer.save()
+        return Response(postPreviusSerializer.data, status.HTTP_201_CREATED)
