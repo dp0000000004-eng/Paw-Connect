@@ -17,6 +17,12 @@
     </title>
 
     <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link rel="manifest" href="/static/manifest.webmanifest">
+    <meta name="theme-color" content="#14110d">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="PawConnect">
+    <link rel="apple-touch-icon" href="/static/images/pwa-icon-192.png">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=NTR&display=swap');
     </style>
@@ -94,6 +100,7 @@
             <a href="{% url 'user:feedback' %}">Feedback</a>
             <a href="{% url 'user:contact' %}">Contact</a>
             <a href="https://github.com/dp0000000004-eng/Paw-Connect" target="_blank" rel="noopener">GitHub Repo</a>
+            <a href="#" id="installAppLink">Install App</a>
         </div>
 
     </div>
@@ -124,5 +131,6 @@
     </div>
 </footer>
     <script src="{% static 'components/NavLink.js' %}"></script>
+    <script src="/static/components/InstallApp.js"></script>
 </body>
 </html>
