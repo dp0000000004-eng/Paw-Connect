@@ -187,7 +187,7 @@ def revision_service_view_post(request):
 
 @api_view(['GET', 'POST'])
 @renderer_classes([BrowsableAPIRenderer, JSONRenderer])
-def previus_support_view(request):
+def previus_support_api_view(request):
 
     if request.method == "GET":
         data = PreviusPaper.objects.all()
