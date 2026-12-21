@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% block title %}Edit profile{% endblock %}
+{% block header_actions %}<a class="btn" href="{% url 'core:user_profile' %}">Back</a>{% endblock %}
+{% block content %}
+<main class="page" style="max-width:720px">
+    <section class="card card-section">
+        <h1 style="margin:0 0 6px;font-size:30px">Edit profile</h1>
+        <p class="muted" style="margin:0 0 24px">Keep your public information up to date.</p>
+        <form class="styled-form" method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="btn btn-primary" type="submit">Save changes</button>
+        </form>
+    </section>
+</main>
+{% endblock %}

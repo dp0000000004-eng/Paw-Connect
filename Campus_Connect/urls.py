@@ -28,4 +28,5 @@ urlpatterns = [
     path('exams/', include('exams.urls')),
     path('user/', include('accounts.urls')),
     path('is-human/', verify_human, name="verify_human"),
+    path('user/profile/', include('core.urls')),
 ]

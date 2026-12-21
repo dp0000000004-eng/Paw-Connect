@@ -1,0 +1,41 @@
+{% extends "core/base.html" %}
+{% block title %}Create post{% endblock %}
+{% block header_actions %}
+  <a class="btn" href="{% url 'core:user_profile' %}">Cancel</a>
+{% endblock %}
+{% block extra_head %}
+<style>
+.post-shell{min-height:calc(100vh - 68px);display:grid;place-items:center;padding:32px 20px}
+.post-card{width:min(680px,100%)}
+.post-heading{margin-bottom:24px}
+.post-heading h1{margin:0 0 6px;font-size:30px;letter-spacing:-.035em}
+.post-heading p{margin:0}
+.post-field{display:grid;gap:9px}
+.post-field label{font-size:14px;font-weight:750}
+.post-field textarea{width:100%;min-height:210px;resize:vertical;padding:15px 16px;border:1px solid #cfd6e1;border-radius:12px;color:var(--ink);background:#fff;font:inherit;font-size:16px;line-height:1.55;outline:none}
+.post-field textarea:focus{border-color:#93b4fb;box-shadow:0 0 0 4px rgba(37,99,235,.11)}
+.post-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+@media(max-width:620px){.post-shell{min-height:calc(100vh - 60px);padding:20px 16px}.post-card{padding:24px 20px}.post-actions .btn{flex:1}}
+</style>
+{% endblock %}
+{% block content %}
+<main class="post-shell">
+  <section class="card card-section post-card">
+    <div class="post-heading">
+      <h1>Create a post</h1>
+      <p class="muted">Share an update with your profile.</p>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="post-field">
+        <label for="message">Message</label>
+        <textarea id="message" name="message" placeholder="What's on your mind?" required maxlength="1000"></textarea>
+      </div>
+      <div class="post-actions">
+        <a class="btn" href="{% url 'core:user_profile' %}">Cancel</a>
+        <button class="btn btn-primary" type="submit">Publish post</button>
+      </div>
+    </form>
+  </section>
+</main>
+{% endblock %}

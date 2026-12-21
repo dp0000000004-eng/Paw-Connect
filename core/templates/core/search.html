@@ -1,0 +1,167 @@
+{% extends "core/base.html" %}
+{% block title %}Discover people{% endblock %}
+{% block header_actions %}
+  <a class="btn" href="{% url 'core:user_profile' %}">My profile</a>
+{% endblock %}
+{% block extra_head %}
+<style>
+.discover-header{margin-bottom:22px}
+.discover-header h1{margin:0 0 6px;font-size:32px;letter-spacing:-.035em}
+.discover-header p{margin:0}
+.search-box{position:relative;margin:22px 0}
+.search-box svg{position:absolute;left:16px;top:50%;width:20px;height:20px;transform:translateY(-50%);color:#64748b;pointer-events:none}
+.search-box input{width:100%;height:52px;padding:0 18px 0 46px;border:1px solid #cfd6e1;border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:16px;outline:none;box-shadow:0 4px 16px rgba(30,41,59,.04)}
+.search-box input:focus{border-color:#93b4fb;box-shadow:0 0 0 4px rgba(37,99,235,.11)}
+.people-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.discover-person{display:flex;align-items:center;gap:13px;padding:16px;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.discover-person:hover{transform:translateY(-2px);border-color:#c5d4f5;box-shadow:var(--shadow)}
+.discover-person .person-details{min-width:0;flex:1}
+.discover-person .person-name{display:block;overflow:hidden;text-overflow:ellipsis;font-weight:800;text-decoration:none;white-space:nowrap}
+.discover-person .person-name:hover{text-decoration:underline}
+.discover-person .person-meta{margin-top:4px;font-size:13px}
+.discover-empty{display:none;padding:34px 20px;text-align:center}
+.pagination-row{display:flex;justify-content:center;margin-top:22px}
+@media(max-width:860px){.people-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.discover-header h1{font-size:28px}.people-grid{grid-template-columns:1fr}}
+</style>
+{% endblock %}
+{% block content %}
+<main class="page" style="max-width:980px">
+  <section class="card card-section">
+    <div class="discover-header">
+      <h1>Discover people</h1>
+      <p class="muted">Find people and explore their profiles.</p>
+    </div>
+
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path>
+      </svg>
+      <input id="people-search" type="search" value="{{ query }}" placeholder="Search by name, username, or role..." autocomplete="off" aria-label="Search users">
+    </div>
+
+      <div class="people-grid" id="people-grid">
+        {% if profiles %}
+        {% for profile in profiles %}
+          {% if profile.user.is_staff %}
+            {% with avatar=profile.admin_profile %}
+              <article class="card discover-person" data-search="{{ profile.name|lower }} {{ profile.username|lower }} {{ profile.get_role_display|lower }} {{ profile.bio|lower }}">
+                <img class="avatar" src="{{ avatar }}" alt="{{ profile.name }}">
+                <div class="person-details">
+                  <a class="person-name" href="{% url 'core:global_profile' profile.user_id %}">{{ profile.name }}</a>
+                  <div class="person-meta muted">@{{ profile.username }} &middot; {{ profile.get_role_display }}</div>
+                </div>
+              </article>
+            {% endwith %}
+          {% else %}
+            <article class="card discover-person" data-search="{{ profile.name|lower }} {{ profile.username|lower }} {{ profile.get_role_display|lower }} {{ profile.bio|lower }}">
+              <img class="avatar" src="{{ profile.avatar_url }}" alt="{{ profile.name }}">
+              <div class="person-details">
+                <a class="person-name" href="{% url 'core:global_profile' profile.user_id %}">{{ profile.name }}</a>
+                <div class="person-meta muted">@{{ profile.username }} &middot; {{ profile.get_role_display }}</div>
+              </div>
+            </article>
+          {% endif %}
+        {% endfor %}
+        {% endif %}
+      </div>
+      <p class="empty discover-empty" id="discover-empty"{% if profiles %} style="display:none"{% endif %}>{% if query %}No users match your search.{% else %}No users to discover right now.{% endif %}</p>
+
+    <nav class="pagination-row" id="pagination" aria-label="Search results pages">
+      {% if profiles.has_previous or profiles.has_next %}
+        {% if profiles.has_previous %}
+          <a class="btn" href="?q={{ query|urlencode }}&amp;page={{ profiles.previous_page_number }}">Previous</a>
+        {% endif %}
+        {% if profiles.has_next %}
+          <a class="btn" href="?q={{ query|urlencode }}&amp;page={{ profiles.next_page_number }}">Next</a>
+        {% endif %}
+      {% endif %}
+    </nav>
+  </section>
+</main>
+<script>
+  const searchInput = document.getElementById("people-search");
+  const grid = document.getElementById("people-grid");
+  const emptyMessage = document.getElementById("discover-empty");
+  const pagination = document.getElementById("pagination");
+  let searchTimer;
+
+  function createProfileCard(profile) {
+    const article = document.createElement("article");
+    article.className = "card discover-person";
+
+    const image = document.createElement("img");
+    image.className = "avatar";
+    image.src = profile.avatar;
+    image.alt = profile.name;
+
+    const details = document.createElement("div");
+    details.className = "person-details";
+    const name = document.createElement("a");
+    name.className = "person-name";
+    name.href = profile.url;
+    name.textContent = profile.name;
+    const meta = document.createElement("div");
+    meta.className = "person-meta muted";
+    meta.textContent = `@${profile.username} · ${profile.role}`;
+    details.append(name, meta);
+    article.append(image, details);
+    return article;
+  }
+
+  function renderPagination(data) {
+    pagination.replaceChildren();
+    if (data.num_pages <= 1) return;
+    if (data.has_previous) {
+      const previous = document.createElement("button");
+      previous.className = "btn";
+      previous.type = "button";
+      previous.textContent = "Previous";
+      previous.addEventListener("click", () => loadProfiles(data.page - 1));
+      pagination.append(previous);
+    }
+    if (data.has_next) {
+      const next = document.createElement("button");
+      next.className = "btn";
+      next.type = "button";
+      next.textContent = "Next";
+      next.addEventListener("click", () => loadProfiles(data.page + 1));
+      pagination.append(next);
+    }
+  }
+
+  async function loadProfiles(page = 1) {
+    const params = new URLSearchParams({
+      format: "json",
+      q: searchInput.value.trim(),
+      page: String(page),
+    });
+    const response = await fetch(`${window.location.pathname}?${params}`);
+    if (!response.ok) return;
+    const data = await response.json();
+
+    if (!grid) return;
+    grid.replaceChildren();
+    data.profiles.forEach(profile => grid.append(createProfileCard(profile)));
+    grid.hidden = data.profiles.length === 0;
+    if (emptyMessage) {
+      emptyMessage.textContent = searchInput.value.trim()
+        ? "No users match your search."
+        : "No users to discover right now.";
+      emptyMessage.style.display = data.profiles.length ? "none" : "block";
+    }
+    renderPagination(data);
+
+    const pageParams = new URLSearchParams();
+    if (searchInput.value.trim()) pageParams.set("q", searchInput.value.trim());
+    if (page > 1) pageParams.set("page", String(page));
+    const pageQuery = pageParams.toString();
+    history.replaceState({}, "", `${window.location.pathname}${pageQuery ? `?${pageQuery}` : ""}`);
+  }
+
+  searchInput?.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => loadProfiles(1), 250);
+  });
+</script>
+{% endblock %}

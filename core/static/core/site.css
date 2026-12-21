@@ -1,0 +1,172 @@
+:root {
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --ink: #172033;
+    --muted: #667085;
+    --line: #e7eaf0;
+    --brand: #2563eb;
+    --brand-dark: #1d4ed8;
+    --soft: #eef4ff;
+    --danger: #dc2626;
+    --shadow: 0 12px 35px rgba(30, 41, 59, .08);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+
+.site-header {
+    height: 68px;
+    background: rgba(255,255,255,.94);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+}
+
+.site-header-inner {
+    max-width: 1120px;
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    font-size: 19px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.brand-mark {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 15px;
+}
+
+.header-actions { display: flex; align-items: center; gap: 8px; }
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 8px 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-primary { border-color: var(--brand); background: var(--brand); color: #fff; }
+.btn-primary:hover { border-color: var(--brand-dark); background: var(--brand-dark); }
+.btn-soft { border-color: transparent; background: var(--soft); color: var(--brand-dark); }
+.btn-danger { border-color: #fecaca; color: var(--danger); }
+.btn-small { min-height: 34px; padding: 6px 12px; }
+.btn-full { width: 100%; }
+
+.page {
+    max-width: 1120px;
+    margin: 28px auto 56px;
+    padding: 0 24px;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 2px 12px rgba(30,41,59,.035);
+}
+
+.card-section { padding: 24px; }
+
+.muted { color: var(--muted); }
+.empty { color: var(--muted); line-height: 1.6; }
+
+.avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #e8eef8;
+}
+
+.auth-shell {
+    min-height: calc(100vh - 68px);
+    display: grid;
+    place-items: center;
+    padding: 32px 20px;
+}
+
+.auth-card {
+    width: min(440px, 100%);
+    padding: 36px;
+}
+
+.auth-card h1 {
+    margin: 0 0 8px;
+    font-size: 30px;
+    letter-spacing: -.035em;
+}
+
+.auth-card > .muted { margin: 0 0 26px; }
+
+.form-field { display: grid; gap: 7px; margin-bottom: 16px; }
+.form-field label { font-size: 14px; font-weight: 700; }
+
+.form-field input:not([type="checkbox"]),
+.form-field select,
+.form-field textarea,
+.styled-form input:not([type="checkbox"]),
+.styled-form select,
+.styled-form textarea {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid #cfd6e1;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    padding: 10px 12px;
+    font: inherit;
+}
+
+.form-field textarea,
+.styled-form textarea { min-height: 110px; resize: vertical; }
+
+.styled-form p { display: grid; gap: 7px; margin: 0 0 16px; }
+.styled-form p label { font-size: 14px; font-weight: 700; }
+.styled-form .helptext, .styled-form .errorlist { color: var(--muted); font-size: 12px; }
+.errorlist { color: var(--danger); margin: 4px 0 0; padding: 0; list-style: none; }
+
+.auth-footer { margin: 22px 0 0; text-align: center; color: var(--muted); }
+.auth-footer a { color: var(--brand); font-weight: 700; text-decoration: none; }
+
+@media (max-width: 620px) {
+    .site-header { height: 60px; }
+    .site-header-inner { padding: 0 16px; }
+    .page { margin-top: 16px; padding: 0 16px; }
+    .auth-shell { min-height: calc(100vh - 60px); padding: 20px 16px; }
+    .auth-card { padding: 26px 20px; }
+}
