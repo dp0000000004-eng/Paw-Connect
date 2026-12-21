@@ -100,6 +100,7 @@ a { color: inherit; }
 .btn-signout { background: transparent; }
 
 .core-main { min-height: calc(100vh - 68px); }
+.core-mobile-nav { display: none; }
 
 .page {
     max-width: 1120px;
@@ -178,7 +179,42 @@ a { color: inherit; }
     .site-header-inner { grid-template-columns: auto 1fr auto; padding: 0 16px; gap: 10px; }
     .brand-logo { height: 28px; }
     .core-nav { display: none; }
-    .page { margin-top: 16px; padding: 0 16px; }
+    .header-actions form { display:none; }
+    .header-actions .btn { min-height:34px; padding:6px 10px; font-size:12px; }
+    .header-actions .profile-create-post { width:34px; padding:0; font-size:18px; }
+    .core-mobile-nav {
+        position: fixed;
+        z-index: 150;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        height: 62px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        align-items: center;
+        border: 1px solid rgba(255,255,255,.14);
+        border-radius: 18px;
+        background: rgba(7,20,43,.94);
+        box-shadow: 0 18px 45px rgba(0,0,0,.48);
+        backdrop-filter: blur(14px);
+    }
+    .core-mobile-nav a {
+        height: 100%;
+        display: grid;
+        place-content: center;
+        gap: 2px;
+        color: #9fb0cc;
+        text-align: center;
+        text-decoration: none;
+    }
+    .core-mobile-nav a span { font-size: 20px; line-height: 20px; }
+    .core-mobile-nav small { font-size: 10px; }
+    .core-mobile-nav a.active { color: #fff; }
+    .core-mobile-nav a.active span {
+        color: #75b7ff;
+        filter: drop-shadow(0 0 7px rgba(117,183,255,.8));
+    }
+    .page { margin-top: 16px; padding: 0 16px 88px; }
     .auth-shell { min-height: calc(100vh - 60px); padding: 20px 16px; }
     .auth-card { padding: 26px 20px; }
 }
