@@ -20,14 +20,23 @@ from rest_framework_yaml.renderers import YAMLRenderer
 from rest_framework_csv.renderers import CSVRenderer
 from .throttles import ConttactTrottle, FeedBackTrottle
 from rest_framework.decorators import throttle_classes
+from core.models import Profile
+
 
 
 # ---------------------------------------------------------------------------
 # HOME
 # Shows the welcome / landing page (welcome.html)
 # ---------------------------------------------------------------------------
+
 def home(request):
-    return render(request, 'welcome.html')
+    profile = Profile.objects.get(user=request.user)
+
+    if profile.user.is_staff:
+        user_profile = profile.admin_profile
+    else:
+        user_profile = profile.avatar_url
+    return render(request, 'welcome.html', {"profile":profile, "user_profile":user_profile})
 
 
 def createAccount(request):

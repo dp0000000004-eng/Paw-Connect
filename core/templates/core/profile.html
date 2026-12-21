@@ -1,0 +1,297 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}My profile{% endblock %}
+{% block header_actions %}<a class="btn" href="{% url 'core:edit_profile' %}">Edit profile</a>{% endblock %}
+{% block extra_head %}
+<style>
+.profile-layout { display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:20px; }
+.profile-main,.profile-side { display:grid; gap:18px; align-content:start; }
+.profile-hero { overflow:hidden; }
+.cover { height:170px; background:linear-gradient(120deg,#1e3a8a,#2563eb 58%,#93c5fd); }
+.profile-content { position:relative; padding:0 26px 24px; }
+.profile-avatar { width:124px;height:124px;margin-top:-62px;border:5px solid #fff;border-radius:50%;object-fit:cover;box-shadow:0 8px 24px rgba(30,41,59,.18); }
+.profile-name-row { display:flex;justify-content:space-between;gap:16px;margin-top:14px; }
+.profile-name-row h1 { margin:0 0 3px;font-size:32px;letter-spacing:-.035em; }
+.role { color:#475569;font-weight:650;margin:0 0 5px; }
+.profile-bio { max-width:720px;margin:18px 0 0;color:#475569;line-height:1.65; }
+.stats { display:flex;gap:32px;padding:16px 26px;border-top:1px solid var(--line); }
+.stat strong { display:block;font-size:21px }.stat span{color:var(--muted);font-size:13px}
+.section-title { display:flex;align-items:center;justify-content:space-between;margin:0 0 16px }
+.section-title h2 { margin:0;font-size:20px }
+.people { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px }
+.person { display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px }
+.person-info { min-width:0;flex:1 }.person-info a{font-weight:750;text-decoration:none}.person-info a:hover{text-decoration:underline}
+.request { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.request:first-of-type { padding-top:0 }.request:last-child{border-bottom:0;padding-bottom:0}
+.request-name {font-weight:750;text-decoration:none}.request-actions{display:flex;gap:8px}
+.connections-count { color:var(--brand);font-size:28px;font-weight:800;text-decoration:none }
+.posts-list { display:grid; gap:14px; }
+.post-card { display:block !important; border:1px solid var(--line); border-radius:14px; padding:18px; background:#fff; }
+.post-card:last-child { padding-bottom:18px; }
+.post-text { margin:0 0 16px; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; }
+.post-actions { display:flex; align-items:center; gap:8px; border-top:1px solid var(--line); padding-top:12px; }
+.post-action {
+  position:relative; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  min-width:44px; min-height:38px; padding:7px 11px; border:1px solid transparent; border-radius:999px;
+  background:transparent; color:#64748b; font:inherit; font-weight:750; cursor:pointer; text-decoration:none;
+  transition:transform .18s ease, background .18s ease, color .18s ease;
+}
+.post-action:hover { background:#f1f5f9; color:#334155; transform:translateY(-1px); }
+.post-action svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.post-action.like.is-active { color:#2563eb; background:#eef4ff; }
+.post-action.like.is-active svg { fill:#2563eb; stroke:#2563eb; }
+.post-action.dislike.is-active { color:#e11d48; background:#fff1f2; }
+.post-action.comment.is-active { color:#7c3aed; background:#f5f3ff; }
+.post-action.like.just-liked { animation:likePop .48s cubic-bezier(.2,.9,.3,1.35); }
+.post-action.like.just-liked::before,
+.post-action.like.just-liked::after {
+  content:""; position:absolute; width:7px; height:7px; border-radius:50%; background:#60a5fa;
+  top:2px; left:50%; box-shadow:-18px 7px 0 #f472b6,18px 7px 0 #fbbf24,-10px -7px 0 #a78bfa,10px -7px 0 #34d399;
+  animation:sparkle .55s ease-out forwards; pointer-events:none;
+}
+.post-action.like.just-liked::after { transform:rotate(45deg); }
+.post-action-count { min-width:12px; }
+.comment-panel { display:none; margin-top:12px; }
+.comment-panel.open { display:grid; gap:8px; }
+.comment-compose { display:flex; gap:8px; }
+.comment-compose input { flex:1; min-width:0; border:1px solid #cfd6e1; border-radius:999px; padding:9px 13px; font:inherit; outline:none; }
+.comment-compose input:focus { border-color:#93b4fb; box-shadow:0 0 0 3px rgba(37,99,235,.1); }
+.comment-send { border:0; border-radius:999px; padding:8px 14px; background:#2563eb; color:#fff; font:inherit; font-weight:750; cursor:pointer; }
+.local-comments { display:grid; gap:6px; }
+.local-comment { margin:0; padding:8px 12px; border-radius:10px; background:#f8fafc; color:#334155; }
+@keyframes likePop { 0%{transform:scale(.8) rotate(-8deg)} 55%{transform:scale(1.22) rotate(7deg)} 100%{transform:scale(1) rotate(0)} }
+@keyframes sparkle { 0%{opacity:1;transform:scale(.35)} 100%{opacity:0;transform:scale(1.55) translateY(-8px)} }
+@media(max-width:860px){
+  .profile-layout{display:flex;flex-direction:column}
+  .profile-main{display:contents}
+  .profile-main>.profile-hero{order:1}
+  .profile-side{order:2;grid-row:auto;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .profile-main>.card-section{order:3}
+  .profile-layout>.card-section{order:4}
+}
+@media(max-width:620px){.profile-name-row{display:block}.people{grid-template-columns:1fr}.cover{height:140px}.profile-content{padding-left:18px;padding-right:18px}.profile-avatar{width:108px;height:108px;margin-top:-54px}.request{align-items:flex-start;flex-direction:column}.stats{padding-left:18px}}
+@media(max-width:620px){
+  .profile-side{grid-template-columns:1fr}
+  .profile-layout{gap:14px}
+  .profile-layout>.card-section,.profile-side .card-section{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){.post-action,.post-action.like.just-liked{animation:none}.post-action.like.just-liked::before,.post-action.like.just-liked::after{display:none}}
+</style>
+{% endblock %}
+{% block content %}
+<main class="page">
+  <div class="profile-layout">
+    <div class="profile-main">
+      <section class="card profile-hero">
+        <div class="cover"></div>
+        <div class="profile-content">
+
+          <img class="profile-avatar" src="{{ user_avatar }}" alt="{{ profile.name }}">
+          <div class="profile-name-row">
+            <div>
+              <h1>{{ profile.name }}</h1>
+              <p class="role">{{ profile.get_role_display }}</p>
+              <div class="muted">@{{ profile.username }} &bull;<a href="mailto:{{ profile.email }}" style="text-decoration:none"> {{ profile.email }}</a></div>
+            </div>
+          </div>
+          <p class="profile-bio">{% if profile.bio %}{{ profile.bio }}{% else %}<span class="muted">No bio has been added yet.</span>{% endif %}</p>
+          {% if login_streak > 5 %}
+            <p><span>🔥</span>Streak {{ login_streak }}</p>
+          {% endif %}
+          {% if login_streak < 5 %}
+            <p><span></span>Streak {{ login_streak }}</p>
+          {% endif %}
+          <button style="font-size: 30px; width:30px; height: 30px; border: none; border-radius: 50%; cursor: pointer;"><a href="{% url 'core:user_post' profile.id %}"> +</a></button>
+
+        </div>
+        <div class="stats">
+          <div class="stat"><strong>{{ connections }}</strong><span>Connections</span></div>
+          <div class="stat"><strong>{{ requests|length }}</strong><span>Requests</span></div>
+        </div>
+      </section>
+
+      <section class="card card-section">
+        <div class="section-title"><h2>Discover people</h2></div>
+        {% if profiles %}
+          <div class="people">
+            {% for person in profiles %}
+              <article class="person">
+                {% if person.user.is_staff %}
+                <img class="avatar" src="{{ person.admin_profile }}" alt="{{ person.name }}">
+
+                {% else %}
+                <img class="avatar" src="{{ person.avatar_url }}" alt="{{ person.name }}">
+
+                {% endif %}
+                <div class="person-info"><a href="{% url 'core:global_profile' person.user_id %}">{{ person.name }}</a></div>
+                <button class="btn btn-soft btn-small connection-action" type="button" data-api-url="{% url 'core:api_send_request' person.user_id %}">Connect</button>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}<p class="empty">No more people to discover right now.</p>{% endif %}
+      </section>
+    </div>
+
+    <aside class="profile-side">
+      <section class="card card-section">
+        <div class="section-title"><h2>Connection requests</h2></div>
+        {% if requests %}
+          {% for req in requests %}
+            <div class="request">
+              <div><a class="request-name" href="{% url 'core:global_profile' req.sender.user_id %}">{{ req.sender.name }}</a><div class="muted" style="font-size:13px">Sent you a connection request</div></div>
+              <div class="request-actions">
+                <button class="btn btn-primary btn-small request-action" type="button" data-api-url="{% url 'core:api_accept_request' req.id %}" data-action="accept">Accept</button>
+                <button class="btn btn-small request-action" type="button" data-api-url="{% url 'core:api_reject_request' req.id %}" data-action="reject">Ignore</button>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}<p class="empty">You're all caught up. No pending requests.</p>{% endif %}
+      </section>
+      <section class="card card-section">
+        <div class="section-title"><h2>Connections</h2></div>
+          {% if connections %}
+          <a class="connections-count" href="{% url 'core:user_conn' profile.user_id %}">{{ connections }} connection{{ connections|pluralize }}</a>
+            
+          {% else %}
+            <p class="empty">No connections yet.</p>
+          {% endif %}
+      </section>
+
+
+    </aside>
+
+    <section class="card card-section"><div class="section-title"><h2>Posts</h2></div>
+      {% if posts %}
+        <div class="posts-list">
+          {% for post in posts %}
+          <article class="post-card">
+            <p class="post-text">{{ post.text }}</p>
+            <div class="post-actions" aria-label="Post actions">
+              <button class="post-action like" type="button" data-api-url="{% url 'core:api_like_post' post.id %}" aria-pressed="false" data-count="{{ post.like|default:0 }}" title="Like">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 10.5v10h-4v-10h4Zm0 0 3.2-7c.7-.2 1.5.2 1.7.9l.8 3.1v3h5.3c1.4 0 2.5 1.2 2.3 2.6l-1 6.1a2.4 2.4 0 0 1-2.3 2H7.5"/></svg>
+                <span class="post-action-count">{{ post.like }}</span>
+              </button>
+              <button class="post-action dislike" type="button" data-api-url="{% url 'core:api_dislike_post' post.id %}" aria-pressed="false" data-count="{{ post.dislike|default:0 }}" title="Dislike">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 13.5v-10h-4v10h4Zm0 0 3.2 7c.7.2 1.5-.2 1.7-.9l.8-3.1v-3h5.3c1.4 0 2.5-1.2 2.3-2.6l-1-6.1a2.4 2.4 0 0 0-2.3-2H7.5"/></svg>
+                <span class="post-action-count">{{ post.dislike }}</span>
+              </button>
+              <button class="post-action comment" type="button" aria-expanded="false" title="Comment">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 9.5 9.5 0 0 1-3.8-.8L3 21l1.8-4.7A8.3 8.3 0 0 1 3 11.5 8.5 8.5 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5Z"/></svg>
+                <span>Comment</span>
+              </button>
+            </div>
+            <div class="comment-panel">
+              <div class="local-comments"></div>
+              <form class="comment-compose" data-api-url="{% url 'core:api_comment_post' post.id %}">
+                <input type="text" maxlength="300" placeholder="Write a comment…" aria-label="Comment">
+                <button class="comment-send" type="submit">Send</button>
+              </form>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</main>
+<script>
+function getCookie(name) {
+  const match = document.cookie.split('; ').find(row => row.startsWith(name + '='));
+  return match ? decodeURIComponent(match.split('=').slice(1).join('=')) : '';
+}
+
+async function apiPost(url, body) {
+  const options = {method: 'POST', headers: {'X-CSRFToken': getCookie('csrftoken')}};
+  if (body) {
+    options.headers['Content-Type'] = 'application/x-www-form-urlencoded';
+    options.body = new URLSearchParams(body);
+  }
+  const response = await fetch(url, options);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Request failed.');
+  return data;
+}
+
+document.querySelectorAll('.connection-action').forEach(function(button) {
+  button.addEventListener('click', async function() {
+    button.disabled = true;
+    try {
+      await apiPost(button.dataset.apiUrl);
+      button.textContent = 'Request sent';
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      button.disabled = false;
+    }
+  });
+});
+
+document.querySelectorAll('.request-action').forEach(function(button) {
+  button.addEventListener('click', async function() {
+    const requestRow = button.closest('.request');
+    button.disabled = true;
+    try {
+      await apiPost(button.dataset.apiUrl);
+      requestRow.remove();
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      button.disabled = false;
+    }
+  });
+});
+
+document.querySelectorAll('.post-card').forEach(function(card) {
+  const like = card.querySelector('.like');
+  const dislike = card.querySelector('.dislike');
+  const comment = card.querySelector('.comment');
+  const panel = card.querySelector('.comment-panel');
+
+  async function react(button) {
+    button.disabled = true;
+    try {
+      const data = await apiPost(button.dataset.apiUrl);
+      like.classList.toggle('is-active', data.liked);
+      dislike.classList.toggle('is-active', data.disliked);
+      like.setAttribute('aria-pressed', data.liked ? 'true' : 'false');
+      dislike.setAttribute('aria-pressed', data.disliked ? 'true' : 'false');
+      like.dataset.count = data.like_count;
+      dislike.dataset.count = data.dislike_count;
+      like.querySelector('.post-action-count').textContent = data.like_count;
+      dislike.querySelector('.post-action-count').textContent = data.dislike_count;
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  like.addEventListener('click', function() { react(like); });
+  dislike.addEventListener('click', function() { react(dislike); });
+
+  comment.addEventListener('click', function() {
+    const open = panel.classList.toggle('open');
+    comment.classList.toggle('is-active', open);
+    comment.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) panel.querySelector('input').focus();
+  });
+
+  card.querySelector('.comment-compose').addEventListener('submit', async function(event) {
+    event.preventDefault();
+    const input = this.querySelector('input');
+    const text = input.value.trim();
+    if (!text) return;
+    try {
+      const data = await apiPost(this.dataset.apiUrl, {comment: text});
+      const commentText = document.createElement('p');
+      commentText.className = 'local-comment';
+      commentText.textContent = data.author + ': ' + data.text;
+      card.querySelector('.local-comments').appendChild(commentText);
+      input.value = '';
+    } catch (error) {
+      alert(error.message);
+    }
+  });
+});
+</script>
+{% endblock %}

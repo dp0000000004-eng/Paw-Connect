@@ -1,0 +1,30 @@
+{% extends "core/base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<main class="auth-shell">
+    <section class="card auth-card">
+        {% if messages %}
+            {% for message in messages|slice:":1" %}
+                <p style="color:red;" >{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+        <h1>Welcome back</h1>
+        <p class="muted">Sign in to continue to your profile.</p>
+        {% if form.non_field_errors %}<div class="errorlist">{{ form.non_field_errors }}</div>{% endif %}
+        <form method="post">
+            {% csrf_token %}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            <div class="form-field">
+                <label for="id_username">Username</label>
+                <input id="id_username" type="text" name="username" autocomplete="username" required autofocus>
+            </div>
+            <div class="form-field">
+                <label for="id_password">Password</label>
+                <input id="id_password" type="password" name="password" autocomplete="current-password" required>
+            </div>
+            <button class="btn btn-primary btn-full" type="submit">Sign in</button>
+        </form>
+        <p class="auth-footer">New here? <a href="{% url 'core:signup' %}">Create an account</a></p>
+    </section>
+</main>
+{% endblock %}

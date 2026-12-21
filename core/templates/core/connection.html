@@ -1,0 +1,39 @@
+{% extends "core/base.html" %}
+{% block title %}Connections{% endblock %}
+{% block header_actions %}<a class="btn" href="{% url 'core:user_profile' %}">My profile</a>{% endblock %}
+{% block extra_head %}
+<style>
+.connections-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.connection-card{display:flex;align-items:center;gap:14px;padding:16px}
+.connection-card a.name{font-weight:750;text-decoration:none}.connection-card a.name:hover{text-decoration:underline}
+.connection-card .role{margin:3px 0 0;font-size:13px}
+@media(max-width:620px){.connections-grid{grid-template-columns:1fr}}
+</style>
+{% endblock %}
+{% block content %}
+<main class="page" style="max-width:900px">
+  <section class="card card-section">
+    <h1 style="margin:0 0 6px">Connections</h1>
+    <p class="muted" style="margin:0 0 22px">{{ connections|length }} people in this network</p>
+    {% if connections %}
+      <div class="connections-grid">
+        {% for person in connections %}
+          <article class="card connection-card">
+            {% if person.user.is_staff %}
+              <img class="avatar" src="{{ person.admin_profile }}" alt="{{ person.name }}">
+            {% else %}
+              <img class="avatar" src="{{ person.avatar_url }}" alt="{{ person.name }}">
+
+            {% endif %}
+
+            <div>
+              <a class="name" href="{% url 'core:global_profile' person.user_id %}">{{ person.name }}</a>
+              <p class="role muted">{{ person.get_role_display }}</p>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}<p class="empty">No connections to show yet.</p>{% endif %}
+  </section>
+</main>
+{% endblock %}

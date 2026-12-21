@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<main class="auth-shell">
+    <section class="card auth-card">
+        <h1>Create your account</h1>
+        <p class="muted">A few details and you're ready to connect.</p>
+        <form class="styled-form" method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="btn btn-primary btn-full" type="submit">Create account</button>
+        </form>
+        <p class="auth-footer">Already have an account? <a href="{% url 'core:login' %}">Sign in</a></p>
+    </section>
+</main>
+{% endblock %}
