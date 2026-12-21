@@ -1,15 +1,68 @@
 {% extends "core/base.html" %}
 {% block title %}Edit profile{% endblock %}
 {% block header_actions %}<a class="btn" href="{% url 'core:user_profile' %}">Back</a>{% endblock %}
+{% block extra_head %}
+<style>
+.edit-profile-card { max-width:720px; margin:0 auto; background:rgba(11,29,58,.96); }
+.edit-profile-card h1 { letter-spacing:-.035em; }
+.edit-profile-form p { display:grid; gap:8px; }
+.edit-profile-form label { color:#e8effc; font-size:13px; font-weight:800; letter-spacing:.02em; }
+.edit-profile-form input,
+.edit-profile-form textarea,
+.edit-profile-form select {
+    width:100%; min-height:46px; border:1px solid rgba(255,255,255,.16); border-radius:12px;
+    background:#102a56; color:#f8faff; padding:11px 13px; font:inherit; outline:none;
+    color-scheme:dark;
+}
+.edit-profile-form textarea { min-height:120px; resize:vertical; }
+.edit-profile-form input:focus,
+.edit-profile-form textarea:focus,
+.edit-profile-form select:focus { border-color:#1683ff; box-shadow:0 0 0 3px rgba(22,131,255,.18); }
+.edit-profile-form select {
+    appearance:auto; cursor:pointer;
+}
+.edit-profile-form select option { background:#102a56; color:#fff; }
+.edit-profile-form input[type="checkbox"] {
+    width:18px; min-height:18px; height:18px; accent-color:#1683ff;
+}
+.edit-profile-avatar-field { padding:14px; border:1px solid rgba(255,255,255,.12); border-radius:14px; background:rgba(255,255,255,.04); }
+.edit-profile-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:22px; }
+@media(max-width:620px){
+    .edit-profile-card { border-radius:14px; }
+    .edit-profile-actions .btn { width:100%; }
+}
+</style>
+{% endblock %}
 {% block content %}
-<main class="page" style="max-width:720px">
-    <section class="card card-section">
+<main class="page">
+    <section class="card card-section edit-profile-card">
         <h1 style="margin:0 0 6px;font-size:30px">Edit profile</h1>
         <p class="muted" style="margin:0 0 24px">Keep your public information up to date.</p>
-        <form class="styled-form" method="post">
+        <form class="styled-form edit-profile-form" method="post">
             {% csrf_token %}
-            {{ form.as_p }}
-            <button class="btn btn-primary" type="submit">Save changes</button>
+            <p>
+                <label for="{{ form.name.id_for_label }}">Name</label>
+                {{ form.name }}
+                {{ form.name.errors }}
+            </p>
+            <p class="edit-profile-avatar-field">
+                <label for="{{ form.profile_pic.id_for_label }}">Avatar</label>
+                {{ form.profile_pic }}
+                {{ form.profile_pic.errors }}
+            </p>
+            <p>
+                <label for="{{ form.bio.id_for_label }}">Bio</label>
+                {{ form.bio }}
+                {{ form.bio.errors }}
+            </p>
+            <p>
+                <label for="{{ form.privet.id_for_label }}">Private profile</label>
+                {{ form.privet }}
+                {{ form.privet.errors }}
+            </p>
+            <div class="edit-profile-actions">
+                <button class="btn btn-primary" type="submit">Save changes</button>
+            </div>
         </form>
     </section>
 </main>

@@ -1,7 +1,10 @@
 {% extends "core/base.html" %}
 {% load static %}
 {% block title %}My profile{% endblock %}
-{% block header_actions %}<a class="btn" href="{% url 'core:edit_profile' %}">Edit profile</a>{% endblock %}
+{% block header_actions %}
+<a class="btn" href="{% url 'core:edit_profile' %}">Edit profile</a>
+<a class="btn btn-primary profile-create-post" href="{% url 'core:user_post' profile.id %}" aria-label="Create post" title="Create post">＋</a>
+{% endblock %}
 {% block extra_head %}
 <style>
 .profile-layout { display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:20px; }
@@ -13,7 +16,30 @@
 .profile-name-row { display:flex;justify-content:space-between;gap:16px;margin-top:14px; }
 .profile-name-row h1 { margin:0 0 3px;font-size:32px;letter-spacing:-.035em; }
 .role { color:#475569;font-weight:650;margin:0 0 5px; }
-.profile-bio { max-width:720px;margin:18px 0 0;color:#475569;line-height:1.65; }
+.profile-bio { max-width:720px;margin:18px 0 0;padding:14px 16px;border-left:3px solid #1683ff;border-radius:0 12px 12px 0;background:rgba(22,131,255,.08);color:#dbe8fb;line-height:1.65; }
+.profile-create-post { width:38px; min-height:38px; padding:0; font-size:21px; }
+.streak-badge {
+  display:inline-flex; align-items:center; gap:8px; margin-top:14px; padding:8px 12px;
+  border:1px solid rgba(255,255,255,.12); border-radius:999px; background:rgba(255,255,255,.07);
+  color:#dbe8fb; font-weight:800; letter-spacing:.02em;
+}
+.streak-badge .streak-icon { font-size:19px; }
+.streak-badge.streak-warm { border-color:rgba(251,146,60,.38); background:rgba(251,146,60,.12); }
+.streak-badge.streak-hot { border-color:rgba(245,158,11,.55); background:rgba(245,158,11,.16); box-shadow:0 0 18px rgba(245,158,11,.18); }
+.streak-badge.streak-hot .streak-icon { animation:streakPulse 1.35s ease-in-out infinite; }
+.streak-badge.streak-legendary {
+  border-color:rgba(96,165,250,.7); background:linear-gradient(110deg,rgba(37,99,235,.2),rgba(168,85,247,.22));
+  box-shadow:0 0 22px rgba(96,165,250,.28); animation:legendaryFloat 2.4s ease-in-out infinite;
+}
+.streak-badge.streak-legendary .streak-icon { filter:drop-shadow(0 0 5px #60a5fa); animation:streakPulse .85s ease-in-out infinite; }
+.streak-badge.streak-mythic {
+  border-color:rgba(250,204,21,.78); background:linear-gradient(110deg,rgba(245,158,11,.22),rgba(168,85,247,.28),rgba(34,211,238,.18));
+  background-size:220% 100%; box-shadow:0 0 28px rgba(250,204,21,.28); animation:mythicShimmer 3s linear infinite;
+}
+.streak-badge.streak-mythic .streak-icon { filter:drop-shadow(0 0 7px #fde68a); animation:streakPulse .7s ease-in-out infinite; }
+@keyframes streakPulse { 50% { transform:scale(1.22) rotate(-5deg); } }
+@keyframes legendaryFloat { 50% { transform:translateY(-3px); box-shadow:0 8px 28px rgba(96,165,250,.34); } }
+@keyframes mythicShimmer { to { background-position:220% 0; } }
 .stats { display:flex;gap:32px;padding:16px 26px;border-top:1px solid var(--line); }
 .stat strong { display:block;font-size:21px }.stat span{color:var(--muted);font-size:13px}
 .section-title { display:flex;align-items:center;justify-content:space-between;margin:0 0 16px }
@@ -75,7 +101,7 @@
   .profile-layout{gap:14px}
   .profile-layout>.card-section,.profile-side .card-section{padding:16px}
 }
-@media (prefers-reduced-motion:reduce){.post-action,.post-action.like.just-liked{animation:none}.post-action.like.just-liked::before,.post-action.like.just-liked::after{display:none}}
+@media (prefers-reduced-motion:reduce){.post-action,.post-action.like.just-liked,.streak-badge,.streak-badge .streak-icon{animation:none}.post-action.like.just-liked::before,.post-action.like.just-liked::after{display:none}}
 </style>
 {% endblock %}
 {% block content %}
@@ -95,13 +121,15 @@
             </div>
           </div>
           <p class="profile-bio">{% if profile.bio %}{{ profile.bio }}{% else %}<span class="muted">No bio has been added yet.</span>{% endif %}</p>
-          {% if login_streak > 5 %}
-            <p><span>🔥</span>Streak {{ login_streak }}</p>
+          {% if login_streak >= 10 %}
+            <div class="streak-badge streak-mythic"><span class="streak-icon">🔥</span><span>Mythic streak · {{ login_streak }} days</span></div>
+          {% elif login_streak >= 5 %}
+            <div class="streak-badge streak-legendary"><span class="streak-icon">🔥</span><span>Legendary streak · {{ login_streak }} days</span></div>
+          {% elif login_streak >= 3 %}
+            <div class="streak-badge streak-hot"><span class="streak-icon">🔥</span><span>Hot streak · {{ login_streak }} days</span></div>
+          {% elif login_streak > 0 %}
+            <div class="streak-badge streak-warm"><span class="streak-icon">🔥</span><span>Streak · {{ login_streak }} days</span></div>
           {% endif %}
-          {% if login_streak < 5 %}
-            <p><span></span>Streak {{ login_streak }}</p>
-          {% endif %}
-          <button style="font-size: 30px; width:30px; height: 30px; border: none; border-radius: 50%; cursor: pointer;"><a href="{% url 'core:user_post' profile.id %}"> +</a></button>
 
         </div>
         <div class="stats">
