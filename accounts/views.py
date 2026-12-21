@@ -30,13 +30,7 @@ from core.models import Profile
 # ---------------------------------------------------------------------------
 
 def home(request):
-    profile = Profile.objects.get(user=request.user)
-
-    if profile.user.is_staff:
-        user_profile = profile.admin_profile
-    else:
-        user_profile = profile.avatar_url
-    return render(request, 'welcome.html', {"profile":profile, "user_profile":user_profile})
+    return render(request, 'welcome.html')
 
 
 def createAccount(request):

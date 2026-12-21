@@ -68,7 +68,7 @@ def user_profile(request):
     excluded_ids.update(ConnectionRequest.objects.filter(
         recipient=profile, status=ConnectionRequest.Status.PENDING
     ).values_list("sender_id", flat=True))
-    profiles = Profile.objects.exclude(id__in=excluded_ids)
+    profiles = Profile.objects.exclude(id__in=excluded_ids).order_by('-id')
 
     page = 1
     paginator = Paginator(profiles, per_page=Pagination.max_limit)
@@ -88,7 +88,7 @@ def user_profile(request):
         request = []
 
     login_streak = profile.login_streak
-    posts = Post.objects.select_related('by').filter(by=profile)
+    posts = Post.objects.select_related('by').filter(by=profile).order_by('-id')
 
     paginator = Paginator(posts, per_page=Pagination.max_limit)
     try:
