@@ -4,6 +4,71 @@
     Welcome
 {% endblock %}
 
+{% block style %}
+<style>
+.account-dialog {
+    position: fixed;
+    inset: auto;
+    width: 240px;
+    max-width: calc(100vw - 16px);
+    margin: 0;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 14px;
+    background: #0b1d3a;
+    color: #f8faff;
+    box-shadow: 0 16px 45px rgba(0,0,0,.48);
+}
+
+.account-dialog-content { padding: 14px; }
+
+.account-dialog-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 10px;
+}
+
+.account-dialog-heading h2 { margin: 0; font-size: 16px; }
+
+.account-dialog-close {
+    width: 28px;
+    height: 28px;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.account-dialog-options { display: grid; gap: 7px; }
+
+.account-dialog-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 9px;
+    background: rgba(255,255,255,.07);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.account-dialog-option.primary {
+    border-color: #1683ff;
+    background: #1683ff;
+}
+
+.account-dialog-option.logout { background: rgba(248,113,113,.12); color: #fecaca; }
+</style>
+{% endblock %}
+
 {% block body %}
 
     <main class="hero">
@@ -76,5 +141,86 @@
             </div>
     </section>
     </main>
+
+    {% if user.is_authenticated %}
+    <dialog id="accountDialog" class="account-dialog" aria-labelledby="accountDialogTitle">
+        <div class="account-dialog-content">
+            <div class="account-dialog-heading">
+                <h2 id="accountDialogTitle">Account</h2>
+                <button type="button" class="account-dialog-close" aria-label="Close account menu">&times;</button>
+            </div>
+            <div class="account-dialog-options">
+                <a class="account-dialog-option primary" href="{% url 'core:user_profile' %}">Profile</a>
+                <a class="account-dialog-option logout" href="{% url 'user:logout' %}">Logout</a>
+            </div>
+        </div>
+    </dialog>
+
+    <script>
+        (function () {
+            const menuButton = document.getElementById('accountMenuButton');
+            const dialog = document.getElementById('accountDialog');
+            if (!menuButton || !dialog) return;
+
+            let hideTimer;
+
+            function cancelHide() {
+                window.clearTimeout(hideTimer);
+            }
+
+            function scheduleHide() {
+                cancelHide();
+                hideTimer = window.setTimeout(function () {
+                    if (dialog.open) dialog.close();
+                }, 180);
+            }
+
+            function positionDialog() {
+                const rect = menuButton.getBoundingClientRect();
+                const dialogWidth = dialog.offsetWidth || 240;
+                const margin = 8;
+                const left = Math.min(
+                    Math.max(margin, rect.right - dialogWidth),
+                    window.innerWidth - dialogWidth - margin
+                );
+                dialog.style.left = left + 'px';
+                dialog.style.top = (rect.bottom + 10) + 'px';
+            }
+
+            function openDialog() {
+                cancelHide();
+                if (dialog.open) return;
+                positionDialog();
+                dialog.show();
+            }
+
+            menuButton.addEventListener('click', function (event) {
+                event.preventDefault();
+                openDialog();
+            });
+
+            dialog.querySelector('.account-dialog-close').addEventListener('click', function () {
+                dialog.close();
+            });
+
+            if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+                menuButton.addEventListener('mouseenter', openDialog);
+                menuButton.addEventListener('mouseleave', scheduleHide);
+                dialog.addEventListener('mouseenter', cancelHide);
+                dialog.addEventListener('mouseleave', scheduleHide);
+            }
+
+            document.addEventListener('pointerdown', function (event) {
+                if (dialog.open && !dialog.contains(event.target) && !menuButton.contains(event.target)) {
+                    dialog.close();
+                }
+            });
+
+            window.addEventListener('resize', function () {
+                if (dialog.open) positionDialog();
+            });
+        })();
+    </script>
+    {% endif %}
 
 {% endblock %}

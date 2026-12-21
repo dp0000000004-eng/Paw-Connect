@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Profile{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/paw.svg' %}">
     <link rel="stylesheet" href="{% static 'core/site.css' %}">
     {% block extra_head %}{% endblock %}
 </head>
@@ -13,24 +14,31 @@
         <div class="site-header-inner">
             {% if user.is_authenticated %}
                 <a class="brand" href="{% url 'core:user_profile' %}">
-                    <span class="brand-mark">P</span><span>Profiles</span>
+                    <img src="{% static 'images/brand.svg' %}" alt="" class="brand-logo">
                 </a>
             {% else %}
                 <a class="brand" href="{% url 'core:login' %}">
-                    <span class="brand-mark">P</span><span>Profiles</span>
+                    <img src="{% static 'images/brand.svg' %}" alt="" class="brand-logo">
                 </a>
             {% endif %}
+            <nav class="core-nav" aria-label="Main navigation">
+                <a href="{% url 'user:home' %}">Home</a>
+                <a href="{% url 'core:dicover' %}">Discover</a>
+                <a href="{% url 'core:user_profile' %}">Profile</a>
+            </nav>
             <div class="header-actions">
                 {% block header_actions %}{% endblock %}
                 {% if user.is_authenticated %}
                     <form method="post" action="{% url 'core:logout' %}">
                         {% csrf_token %}
-                        <button class="btn" type="submit">Sign out</button>
+                        <button class="btn btn-signout" type="submit">Sign out</button>
                     </form>
                 {% endif %}
             </div>
         </div>
     </header>
-    {% block content %}{% endblock %}
+    <main class="core-main">
+        {% block content %}{% endblock %}
+    </main>
 </body>
 </html>
