@@ -20,9 +20,9 @@
         {% for person in connections %}
           <article class="card connection-card">
             {% if person.user.is_staff %}
-              <img class="avatar" src="{{ person.admin_profile }}" alt="{{ person.name }}">
+              <span class="avatar-ring"><img class="avatar" src="{{ person.admin_profile }}" alt="{{ person.name }}"></span>
             {% else %}
-              <img class="avatar" src="{{ person.avatar_url }}" alt="{{ person.name }}">
+              <span class="avatar-ring"><img class="avatar" src="{{ person.avatar_url }}" alt="{{ person.name }}"></span>
 
             {% endif %}
 

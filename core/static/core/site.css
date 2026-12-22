@@ -127,6 +127,65 @@ a { color: inherit; }
     background: #183765;
 }
 
+.avatar-ring,
+.profile-avatar-ring,
+.public-avatar-ring {
+    --ring-size: 58px;
+    position: relative;
+    display: inline-grid;
+    flex: 0 0 var(--ring-size);
+    width: var(--ring-size);
+    height: var(--ring-size);
+    place-items: center;
+    border-radius: 50%;
+    isolation: isolate;
+}
+.avatar-ring::before,
+.profile-avatar-ring::before,
+.public-avatar-ring::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #60a5fa, #a78bfa, #f472b6, #facc15, #60a5fa);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+    animation: profileRingSpin 3.8s linear infinite;
+    z-index: 0;
+}
+.avatar-ring::after,
+.profile-avatar-ring::after,
+.public-avatar-ring::after {
+    content: "";
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    left: calc(50% - 3px);
+    top: -1px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 9px #60a5fa, 0 0 16px #a78bfa;
+    transform-origin: 3px calc(var(--ring-size) / 2 + 1px);
+    animation: profileRingOrbit 3.8s linear infinite;
+    z-index: 2;
+}
+.avatar-ring .avatar { position: relative; z-index: 1; }
+.profile-avatar-ring { --ring-size: 140px; margin-top:-70px; }
+.profile-avatar-ring .profile-avatar { width:124px !important; height:124px !important; margin:0 !important; position:relative; z-index:1; }
+.public-avatar-ring { --ring-size: 144px; margin-top:-72px; }
+.public-avatar-ring .public-avatar { width:128px !important; height:128px !important; margin:0 !important; position:relative; z-index:1; }
+@keyframes profileRingSpin { to { transform:rotate(360deg); } }
+@keyframes profileRingOrbit { to { transform:rotate(360deg); } }
+@media(max-width:620px){
+    .profile-avatar-ring { --ring-size:124px; margin-top:-62px; }
+    .profile-avatar-ring .profile-avatar { width:108px !important; height:108px !important; }
+    .public-avatar-ring { --ring-size:128px; margin-top:-64px; }
+    .public-avatar-ring .public-avatar { width:112px !important; height:112px !important; }
+}
+@media(prefers-reduced-motion:reduce){
+    .avatar-ring::before,.avatar-ring::after,.profile-avatar-ring::before,.profile-avatar-ring::after,.public-avatar-ring::before,.public-avatar-ring::after { animation:none; }
+}
+
 .auth-shell {
     min-height: calc(100vh - 68px);
     display: grid;

@@ -163,6 +163,8 @@ body {
 
 /* Perfect circle avatar */
 .nav__avatar {
+    position: relative;
+    isolation: isolate;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -177,7 +179,36 @@ body {
     font-weight: 600;
     text-decoration: none;
     aspect-ratio: 1 / 1;   /* guarantees circle even if width/height ever mismatch */
-    overflow: hidden;
+    overflow: visible;
+}
+.nav__avatar::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    z-index: -1;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #60a5fa, #a78bfa, #f472b6, #facc15, #60a5fa);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    animation: navAvatarRing 3.8s linear infinite;
+}
+.nav__avatar::after {
+    content: "";
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    left: calc(50% - 2px);
+    top: -5px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 8px #60a5fa;
+    transform-origin: 2px 23px;
+    animation: navAvatarRing 3.8s linear infinite;
+}
+.nav__avatar img { position:relative; z-index:1; }
+@keyframes navAvatarRing { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce){
+    .nav__avatar::before,.nav__avatar::after { animation:none; }
 }
 
 /* Login link when not authenticated */

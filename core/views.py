@@ -1,60 +1,28 @@
-from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse, HttpResponseForbidden, JsonResponse
+from django.http import  HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.db import transaction
 from django.db import IntegrityError
 from django.db.models import Q
 from django.views.decorators.http import require_POST
 from django.urls import reverse
-from .forms import ProfileEditForm, UserAccountCreationForm
+from .forms import ProfileEditForm
 from .models import Profile, ConnectionRequest
 from django.core.paginator import Paginator, Page, EmptyPage
 from .paginators import Paginators as Pagination
 from django.contrib import messages
-from django.contrib.auth import authenticate, login
 from .models import Post, PostComment
 from rest_framework.response import Response
 from rest_framework.decorators import api_view, renderer_classes
 from rest_framework.renderers import JSONRenderer, TemplateHTMLRenderer
+from rest_framework.decorators import throttle_classes
+from .throttle import ProfileThrottle, ConnectionThrottle
 
 
-
-def login_view(request):
-
-    if request.method == "POST":
-        username = request.POST.get('username')
-        password = request.POST.get('password')
-
-        user = authenticate(username=username, password=password)
-        if user is None:
-            messages.error(request, message="Invalid Credentials")
-        if user is not None and user.profile.banned != True:
-            login(request, user)
-            return redirect("core:user_profile")
-        
-        messages.error(request, message="Your account is banned")
-    
-
-    return render(request, "core/login.html")
-
-
-def signup(request):
-    if request.user.is_authenticated:
-        return redirect("core:user_profile")
-
-    form = UserAccountCreationForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        with transaction.atomic():
-            user = form.save()
-        login(request, user)
-        return redirect("core:user_profile")
-
-    return render(request, "core/signup.html", {"form": form})
 
 
 @api_view(['GET'])
 @renderer_classes([TemplateHTMLRenderer, JSONRenderer])
+@throttle_classes([ProfileThrottle])
 @login_required
 def user_profile(request):
 
@@ -115,6 +83,7 @@ def user_profile(request):
     )
 
 @api_view(['GET'])
+@throttle_classes([ProfileThrottle])
 @renderer_classes([TemplateHTMLRenderer, JSONRenderer])
 @login_required
 def global_profile(request, user_id):
@@ -131,12 +100,14 @@ def global_profile(request, user_id):
         sender=profile, recipient=viewer, status=ConnectionRequest.Status.PENDING
     ).first()
     posts = Post.objects.select_related('by').filter(by=profile)
-    print(posts)
+    # post_comment = PostComment.objects.select_related(['by', 'to']).get(to__in=posts)
+
 
     return Response( {
         "profile": profile,
         "banned":profile.banned,
         "connections": profile.connections.count(),
+        "login_streak": profile.login_streak,
         "is_connected": is_connected,
         "outgoing_request": outgoing_request,
         "incoming_request": incoming_request,
@@ -145,8 +116,10 @@ def global_profile(request, user_id):
     template_name="core/public_profile.html"
     )
 
+
 @api_view(['GET'])
 @renderer_classes([TemplateHTMLRenderer, JSONRenderer])
+@throttle_classes([ConnectionThrottle])
 def public_profile_user_conn(request, user_id):
     profile = get_object_or_404(Profile, user=user_id)
     if not request.user.is_authenticated:
@@ -178,7 +151,7 @@ def edit_profile(request):
     return render(request, "core/edit_profile.html", {"form": form})
 
 
-
+@login_required
 def send_request(request, res_id):
     sender = Profile.objects.get(user_id=request.user.id)
     recipient = Profile.objects.get(user_id=res_id)
@@ -200,12 +173,15 @@ def send_request(request, res_id):
 
 
 # NEED REVERSE URL CORRECTION
+@login_required
 def accept_request(request, req_id):
     print(request.user.profile.id, req_id)
     req = ConnectionRequest.objects.get(id=req_id, recipient_id=request.user.profile.id)
     req.accept()
     return redirect(request.META.get("HTTP_REFERER") or "core:user_profile")
 
+
+@login_required
 def reject_request(request, req_id):
     req = ConnectionRequest.objects.get(id=req_id, recipient_id=request.user.profile.id)
     print(req)
@@ -375,6 +351,7 @@ def discover_profiles(request):
     )
 
 
+@login_required
 def user_post(request, profile_id):
 
     if request.method == "POST":
@@ -389,6 +366,8 @@ def user_post(request, profile_id):
 
     return render(request, "core/post.html")
 
+
+@login_required
 def like_post(request, post_id):
     profile = Profile.objects.get(user_id=request.user.id)
     post = Post.objects.get(id=post_id)
@@ -404,7 +383,7 @@ def like_post(request, post_id):
     return redirect(request.META.get("HTTP_REFERER") or "core:user_profile")
 
 
-
+@login_required
 def dislike_post(request, post_id):
     profile = Profile.objects.get(user_id=request.user.id)
     post = Post.objects.get(id=post_id)
