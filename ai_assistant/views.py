@@ -9,10 +9,7 @@ from rest_framework.response import Response
 from rest_framework.decorators import api_view, renderer_classes
 from .serializers import ChatSerializer
 from rest_framework.renderers import TemplateHTMLRenderer, JSONRenderer
-from django.contrib.auth.decorators import login_required
 from rest_framework_xml.renderers import XMLRenderer
-from rest_framework_yaml.renderers import YAMLRenderer
-from rest_framework_csv.renderers import CSVRenderer
 from dotenv import load_dotenv
 from rest_framework.decorators import throttle_classes
 from django.contrib import messages
@@ -22,7 +19,7 @@ load_dotenv()
 
 @api_view(['GET', 'POST'])
 @throttle_classes([AIPromptThrottle])
-@renderer_classes([TemplateHTMLRenderer, JSONRenderer, XMLRenderer, CSVRenderer, YAMLRenderer])
+@renderer_classes([TemplateHTMLRenderer, JSONRenderer, XMLRenderer])
 def chat(request):
 
     if request.user.is_authenticated:
@@ -120,7 +117,7 @@ def chat(request):
                         """
                     },
                     {
-                        "role": "assistant",
+                        "role": "user",
                         "content": prompt
                     }
                 ],
