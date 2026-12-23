@@ -57,11 +57,11 @@
             <div class="nav__right">
             {% if user.is_authenticated %}
                 {% if request.user.is_staff %}
-                <a href="{% url 'core:user_profile' %}" id="accountMenuButton" title="Account menu" aria-label="Open account menu">
+                <a href="{% url 'core:user_profile' %}" id="accountMenuButton" title="Account menu" aria-label="Open account menu" aria-haspopup="dialog" aria-expanded="false">
                     <span class="nav__avatar"><img src="{{ request.user.profile.admin_profile }}"></span>
                 </a>
                 {% else %}
-                <a href="{% url 'core:user_profile' %}" id="accountMenuButton" title="Account menu" aria-label="Open account menu">
+                <a href="{% url 'core:user_profile' %}" id="accountMenuButton" title="Account menu" aria-label="Open account menu" aria-haspopup="dialog" aria-expanded="false">
                     <span class="nav__avatar"><img src="{{ request.user.profile.avatar_url }}"></span>
                 </a>
                 {% endif %}

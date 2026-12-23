@@ -183,7 +183,7 @@ def feedback(request):
             feedback.save()
 
             return redirect(
-                'user:home'
+                request.META.get("HTTP_REFERER" or "user:home")
             )
 
     feedbacks = FeedBack.objects.all()
@@ -200,7 +200,7 @@ def feedback(request):
 @login_required
 def logout_view(request):
     logout(request)
-    return redirect('user:home')
+    return redirect(request.META.get("HTTP_REFERER") or 'user:home')
 
 
 @api_view(['GET', 'POST'])
@@ -222,4 +222,4 @@ def contact_view(request):
         )
     
     except IndexError:
-        return redirect('user:home')
+        return redirect(request.META.get("HTTP_REFERER") or 'user:home')

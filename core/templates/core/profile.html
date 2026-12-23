@@ -17,7 +17,36 @@
 .profile-name-row h1 { margin:0 0 3px;font-size:32px;letter-spacing:-.035em; }
 .role { color:#475569;font-weight:650;margin:0 0 5px; }
 .profile-bio { max-width:720px;margin:18px 0 0;padding:14px 16px;border-left:3px solid #1683ff;border-radius:0 12px 12px 0;background:rgba(22,131,255,.08);color:#dbe8fb;line-height:1.65; }
-.profile-create-post { width:38px; min-height:38px; padding:0; font-size:21px; }
+.profile-create-post {
+  width:42px; min-height:42px; padding:0; border-radius:50% !important; font-size:25px; line-height:1;
+  box-shadow:0 7px 18px rgba(37,99,235,.28); transform:rotate(-4deg);
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.profile-create-post:hover { transform:rotate(4deg) translateY(-2px) scale(1.06); box-shadow:0 10px 24px rgba(37,99,235,.38); }
+.profile-create-post:active { transform:scale(.94); }
+.profile-hero.streak-spark,
+.profile-hero.streak-warm,
+.profile-hero.streak-hot,
+.profile-hero.streak-legendary,
+.profile-hero.streak-mythic,
+.profile-hero.streak-final-boss { position:relative; isolation:isolate; }
+.profile-hero.streak-spark { box-shadow:0 10px 28px rgba(251,146,60,.12); }
+.profile-hero.streak-warm { border-color:rgba(251,146,60,.32); box-shadow:0 12px 32px rgba(251,146,60,.16); }
+.profile-hero.streak-hot { border-color:rgba(245,158,11,.48); box-shadow:0 14px 38px rgba(245,158,11,.22); animation:cardWarm 3s ease-in-out infinite; }
+.profile-hero.streak-legendary { border-color:rgba(96,165,250,.58); box-shadow:0 16px 44px rgba(96,165,250,.25); animation:cardLegendary 3.2s ease-in-out infinite; }
+.profile-hero.streak-mythic { border-color:rgba(250,204,21,.62); box-shadow:0 18px 50px rgba(168,85,247,.28); animation:cardMythic 3.8s ease-in-out infinite; }
+.profile-hero.streak-final-boss {
+  border:1px solid transparent;
+  background:linear-gradient(var(--surface-solid),var(--surface-solid)) padding-box,
+             linear-gradient(120deg,#f97316,#facc15,#22d3ee,#a855f7,#f97316) border-box;
+  background-size:100% 100%,240% 240%;
+  box-shadow:0 20px 62px rgba(168,85,247,.34),0 0 26px rgba(250,204,21,.18);
+  animation:finalBoss 4s linear infinite;
+}
+.profile-hero.streak-final-boss::after {
+  content:""; position:absolute; inset:-1px; z-index:-1; border-radius:inherit; pointer-events:none;
+  background:radial-gradient(circle at 18% 10%,rgba(250,204,21,.22),transparent 24%),radial-gradient(circle at 88% 18%,rgba(34,211,238,.18),transparent 22%);
+}
 .streak-badge {
   display:inline-flex; align-items:center; gap:8px; margin-top:14px; padding:8px 12px;
   border:1px solid rgba(255,255,255,.12); border-radius:999px; background:rgba(255,255,255,.07);
@@ -37,9 +66,19 @@
   background-size:220% 100%; box-shadow:0 0 28px rgba(250,204,21,.28); animation:mythicShimmer 3s linear infinite;
 }
 .streak-badge.streak-mythic .streak-icon { filter:drop-shadow(0 0 7px #fde68a); animation:streakPulse .7s ease-in-out infinite; }
+.streak-badge.streak-final-boss {
+  border-color:rgba(250,204,21,.85); color:#fff4b8;
+  background:linear-gradient(110deg,rgba(249,115,22,.32),rgba(168,85,247,.34),rgba(34,211,238,.25));
+  box-shadow:0 0 30px rgba(250,204,21,.34); animation:legendaryFloat 1.8s ease-in-out infinite;
+}
+.streak-badge.streak-final-boss .streak-icon { font-size:22px; filter:drop-shadow(0 0 9px #fde68a); animation:streakPulse .55s ease-in-out infinite; }
 @keyframes streakPulse { 50% { transform:scale(1.22) rotate(-5deg); } }
 @keyframes legendaryFloat { 50% { transform:translateY(-3px); box-shadow:0 8px 28px rgba(96,165,250,.34); } }
 @keyframes mythicShimmer { to { background-position:220% 0; } }
+@keyframes cardWarm { 50% { transform:translateY(-2px); } }
+@keyframes cardLegendary { 50% { transform:translateY(-3px); box-shadow:0 22px 52px rgba(96,165,250,.32); } }
+@keyframes cardMythic { 50% { transform:translateY(-3px); box-shadow:0 24px 58px rgba(168,85,247,.36); } }
+@keyframes finalBoss { 50% { box-shadow:0 24px 68px rgba(168,85,247,.42),0 0 38px rgba(250,204,21,.28); } }
 .stats { display:flex;gap:32px;padding:16px 26px;border-top:1px solid var(--line); }
 .stat strong { display:block;font-size:21px }.stat span{color:var(--muted);font-size:13px}
 .section-title { display:flex;align-items:center;justify-content:space-between;margin:0 0 16px }
@@ -101,18 +140,20 @@
   .profile-layout{gap:14px}
   .profile-layout>.card-section,.profile-side .card-section{padding:16px}
 }
-@media (prefers-reduced-motion:reduce){.post-action,.post-action.like.just-liked,.streak-badge,.streak-badge .streak-icon{animation:none}.post-action.like.just-liked::before,.post-action.like.just-liked::after{display:none}}
+@media (prefers-reduced-motion:reduce){.post-action,.post-action.like.just-liked,.streak-badge,.streak-badge .streak-icon,.profile-hero{animation:none!important}.post-action.like.just-liked::before,.post-action.like.just-liked::after{display:none}}
 </style>
 {% endblock %}
 {% block content %}
 <main class="page">
   <div class="profile-layout">
     <div class="profile-main">
-      <section class="card profile-hero">
+      <section class="card profile-hero {% if login_streak >= 30 %}streak-final-boss{% elif login_streak >= 21 %}streak-mythic{% elif login_streak >= 14 %}streak-legendary{% elif login_streak >= 7 %}streak-hot{% elif login_streak >= 3 %}streak-warm{% elif login_streak > 0 %}streak-spark{% endif %}">
         <div class="cover"></div>
         <div class="profile-content">
 
-          <img class="profile-avatar" src="{{ user_avatar }}" alt="{{ profile.name }}">
+          <span class="profile-avatar-ring">
+            <img class="profile-avatar" src="{{ user_avatar }}" alt="{{ profile.name }}">
+          </span>
           <div class="profile-name-row">
             <div>
               <h1>{{ profile.name }}</h1>
@@ -121,14 +162,18 @@
             </div>
           </div>
           <p class="profile-bio">{% if profile.bio %}{{ profile.bio }}{% else %}<span class="muted">No bio has been added yet.</span>{% endif %}</p>
-          {% if login_streak >= 10 %}
+          {% if login_streak >= 30 %}
+            <div class="streak-badge streak-final-boss"><span class="streak-icon">👑</span><span>Grand Master · {{ login_streak }} days</span></div>
+          {% elif login_streak >= 21 %}
             <div class="streak-badge streak-mythic"><span class="streak-icon">🔥</span><span>Mythic streak · {{ login_streak }} days</span></div>
-          {% elif login_streak >= 5 %}
+          {% elif login_streak >= 14 %}
             <div class="streak-badge streak-legendary"><span class="streak-icon">🔥</span><span>Legendary streak · {{ login_streak }} days</span></div>
-          {% elif login_streak >= 3 %}
+          {% elif login_streak >= 7 %}
             <div class="streak-badge streak-hot"><span class="streak-icon">🔥</span><span>Hot streak · {{ login_streak }} days</span></div>
-          {% elif login_streak > 0 %}
+          {% elif login_streak >= 3 %}
             <div class="streak-badge streak-warm"><span class="streak-icon">🔥</span><span>Streak · {{ login_streak }} days</span></div>
+          {% elif login_streak > 0 %}
+            <div class="streak-badge streak-spark"><span class="streak-icon">✨</span><span>Spark streak · {{ login_streak }} day{{ login_streak|pluralize }}</span></div>
           {% endif %}
 
         </div>
@@ -145,10 +190,10 @@
             {% for person in profiles %}
               <article class="person">
                 {% if person.user.is_staff %}
-                <img class="avatar" src="{{ person.admin_profile }}" alt="{{ person.name }}">
+                <span class="avatar-ring"><img class="avatar" src="{{ person.admin_profile }}" alt="{{ person.name }}"></span>
 
                 {% else %}
-                <img class="avatar" src="{{ person.avatar_url }}" alt="{{ person.name }}">
+                <span class="avatar-ring"><img class="avatar" src="{{ person.avatar_url }}" alt="{{ person.name }}"></span>
 
                 {% endif %}
                 <div class="person-info"><a href="{% url 'core:global_profile' person.user_id %}">{{ person.name }}</a></div>
@@ -166,6 +211,11 @@
         {% if requests %}
           {% for req in requests %}
             <div class="request">
+              {% if req.sender.user.is_staff %}
+              <span class="avatar-ring"><img class="avatar" src="{{ req.sender.admin_profile }}" alt="{{ req.sender.name }}"></span>
+              {% else %}
+              <span class="avatar-ring"><img class="avatar" src="{{ req.sender.avatar_url }}" alt="{{ req.sender.name }}"></span>
+              {% endif %}
               <div><a class="request-name" href="{% url 'core:global_profile' req.sender.user_id %}">{{ req.sender.name }}</a><div class="muted" style="font-size:13px">Sent you a connection request</div></div>
               <div class="request-actions">
                 <button class="btn btn-primary btn-small request-action" type="button" data-api-url="{% url 'core:api_accept_request' req.id %}" data-action="accept">Accept</button>

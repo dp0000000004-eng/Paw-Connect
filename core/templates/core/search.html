@@ -46,7 +46,7 @@
           {% if profile.user.is_staff %}
             {% with avatar=profile.admin_profile %}
               <article class="card discover-person" data-search="{{ profile.name|lower }} {{ profile.username|lower }} {{ profile.get_role_display|lower }} {{ profile.bio|lower }}">
-                <img class="avatar" src="{{ avatar }}" alt="{{ profile.name }}">
+                <span class="avatar-ring"><img class="avatar" src="{{ avatar }}" alt="{{ profile.name }}"></span>
                 <div class="person-details">
                   <a class="person-name" href="{% url 'core:global_profile' profile.user_id %}">{{ profile.name }}</a>
                   <div class="person-meta muted">@{{ profile.username }} &middot; {{ profile.get_role_display }}</div>
@@ -55,7 +55,7 @@
             {% endwith %}
           {% else %}
             <article class="card discover-person" data-search="{{ profile.name|lower }} {{ profile.username|lower }} {{ profile.get_role_display|lower }} {{ profile.bio|lower }}">
-              <img class="avatar" src="{{ profile.avatar_url }}" alt="{{ profile.name }}">
+              <span class="avatar-ring"><img class="avatar" src="{{ profile.avatar_url }}" alt="{{ profile.name }}"></span>
               <div class="person-details">
                 <a class="person-name" href="{% url 'core:global_profile' profile.user_id %}">{{ profile.name }}</a>
                 <div class="person-meta muted">@{{ profile.username }} &middot; {{ profile.get_role_display }}</div>
@@ -90,10 +90,13 @@
     const article = document.createElement("article");
     article.className = "card discover-person";
 
+    const ring = document.createElement("span");
+    ring.className = "avatar-ring";
     const image = document.createElement("img");
     image.className = "avatar";
     image.src = profile.avatar;
     image.alt = profile.name;
+    ring.append(image);
 
     const details = document.createElement("div");
     details.className = "person-details";
@@ -105,7 +108,7 @@
     meta.className = "person-meta muted";
     meta.textContent = `@${profile.username} · ${profile.role}`;
     details.append(name, meta);
-    article.append(image, details);
+    article.append(ring, details);
     return article;
   }
 

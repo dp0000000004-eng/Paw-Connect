@@ -5,12 +5,6 @@ from . import views
 app_name = "core"
 
 urlpatterns = [
-    path("accounts/signup/", views.signup, name="signup"),
-    path(
-        "accounts/login/",
-        views.login_view,
-        name="login",
-    ),
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("user/", views.user_profile, name="user_profile"),
     # Render the HTML of user profile

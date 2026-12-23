@@ -66,6 +66,21 @@
 }
 
 .account-dialog-option.logout { background: rgba(248,113,113,.12); color: #fecaca; }
+
+@media (max-width: 620px) {
+    .account-dialog {
+        left: 8px !important;
+        right: 8px;
+        top: auto !important;
+        bottom: max(8px, env(safe-area-inset-bottom));
+        width: auto;
+        max-width: none;
+        border-radius: 18px;
+    }
+    .account-dialog-content { padding: 16px; }
+    .account-dialog-close { width: 44px; height: 44px; }
+    .account-dialog-option { min-height: 48px; }
+}
 </style>
 {% endblock %}
 
@@ -176,6 +191,7 @@
             }
 
             function positionDialog() {
+                if (window.matchMedia('(max-width: 620px)').matches) return;
                 const rect = menuButton.getBoundingClientRect();
                 const dialogWidth = dialog.offsetWidth || 240;
                 const margin = 8;
@@ -187,24 +203,33 @@
                 dialog.style.top = (rect.bottom + 10) + 'px';
             }
 
-            function openDialog() {
+            function openDialog(toggle) {
                 cancelHide();
+                if (toggle && dialog.open) {
+                    dialog.close();
+                    return;
+                }
                 if (dialog.open) return;
                 positionDialog();
                 dialog.show();
+                menuButton.setAttribute('aria-expanded', 'true');
             }
 
             menuButton.addEventListener('click', function (event) {
                 event.preventDefault();
-                openDialog();
+                openDialog(true);
             });
 
             dialog.querySelector('.account-dialog-close').addEventListener('click', function () {
                 dialog.close();
             });
 
+            dialog.addEventListener('close', function () {
+                menuButton.setAttribute('aria-expanded', 'false');
+            });
+
             if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-                menuButton.addEventListener('mouseenter', openDialog);
+                menuButton.addEventListener('mouseenter', function () { openDialog(false); });
                 menuButton.addEventListener('mouseleave', scheduleHide);
                 dialog.addEventListener('mouseenter', cancelHide);
                 dialog.addEventListener('mouseleave', scheduleHide);
