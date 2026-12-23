@@ -151,7 +151,7 @@
         <div class="cover"></div>
         <div class="profile-content">
 
-          <span class="profile-avatar-ring">
+          <span class="profile-avatar-ring {% if login_streak >= 30 %}ring-final-boss{% elif login_streak >= 21 %}ring-mythic{% elif login_streak >= 14 %}ring-legendary{% elif login_streak >= 7 %}ring-hot{% elif login_streak >= 3 %}ring-warm{% endif %}">
             <img class="profile-avatar" src="{{ user_avatar }}" alt="{{ profile.name }}">
           </span>
           <div class="profile-name-row">
@@ -190,10 +190,10 @@
             {% for person in profiles %}
               <article class="person">
                 {% if person.user.is_staff %}
-                <span class="avatar-ring"><img class="avatar" src="{{ person.admin_profile }}" alt="{{ person.name }}"></span>
+                <span class="avatar-ring {% if person.login_streak >= 30 %}ring-final-boss{% elif person.login_streak >= 21 %}ring-mythic{% elif person.login_streak >= 14 %}ring-legendary{% elif person.login_streak >= 7 %}ring-hot{% elif person.login_streak >= 3 %}ring-warm{% endif %}"><img class="avatar" src="{{ person.admin_profile }}" alt="{{ person.name }}"></span>
 
                 {% else %}
-                <span class="avatar-ring"><img class="avatar" src="{{ person.avatar_url }}" alt="{{ person.name }}"></span>
+                <span class="avatar-ring {% if person.login_streak >= 30 %}ring-final-boss{% elif person.login_streak >= 21 %}ring-mythic{% elif person.login_streak >= 14 %}ring-legendary{% elif person.login_streak >= 7 %}ring-hot{% elif person.login_streak >= 3 %}ring-warm{% endif %}"><img class="avatar" src="{{ person.avatar_url }}" alt="{{ person.name }}"></span>
 
                 {% endif %}
                 <div class="person-info"><a href="{% url 'core:global_profile' person.user_id %}">{{ person.name }}</a></div>
@@ -212,9 +212,9 @@
           {% for req in requests %}
             <div class="request">
               {% if req.sender.user.is_staff %}
-              <span class="avatar-ring"><img class="avatar" src="{{ req.sender.admin_profile }}" alt="{{ req.sender.name }}"></span>
+              <span class="avatar-ring {% if req.sender.login_streak >= 30 %}ring-final-boss{% elif req.sender.login_streak >= 21 %}ring-mythic{% elif req.sender.login_streak >= 14 %}ring-legendary{% elif req.sender.login_streak >= 7 %}ring-hot{% elif req.sender.login_streak >= 3 %}ring-warm{% endif %}"><img class="avatar" src="{{ req.sender.admin_profile }}" alt="{{ req.sender.name }}"></span>
               {% else %}
-              <span class="avatar-ring"><img class="avatar" src="{{ req.sender.avatar_url }}" alt="{{ req.sender.name }}"></span>
+              <span class="avatar-ring {% if req.sender.login_streak >= 30 %}ring-final-boss{% elif req.sender.login_streak >= 21 %}ring-mythic{% elif req.sender.login_streak >= 14 %}ring-legendary{% elif req.sender.login_streak >= 7 %}ring-hot{% elif req.sender.login_streak >= 3 %}ring-warm{% endif %}"><img class="avatar" src="{{ req.sender.avatar_url }}" alt="{{ req.sender.name }}"></span>
               {% endif %}
               <div><a class="request-name" href="{% url 'core:global_profile' req.sender.user_id %}">{{ req.sender.name }}</a><div class="muted" style="font-size:13px">Sent you a connection request</div></div>
               <div class="request-actions">

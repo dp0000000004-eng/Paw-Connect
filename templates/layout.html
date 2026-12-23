@@ -58,11 +58,11 @@
             {% if user.is_authenticated %}
                 {% if request.user.is_staff %}
                 <a href="{% url 'core:user_profile' %}" id="accountMenuButton" title="Account menu" aria-label="Open account menu" aria-haspopup="dialog" aria-expanded="false">
-                    <span class="nav__avatar"><img src="{{ request.user.profile.admin_profile }}"></span>
+                    <span class="nav__avatar {% if request.user.profile.login_streak >= 30 %}ring-final-boss{% elif request.user.profile.login_streak >= 21 %}ring-mythic{% elif request.user.profile.login_streak >= 14 %}ring-legendary{% elif request.user.profile.login_streak >= 7 %}ring-hot{% elif request.user.profile.login_streak >= 3 %}ring-warm{% endif %}"><img src="{{ request.user.profile.admin_profile }}"></span>
                 </a>
                 {% else %}
                 <a href="{% url 'core:user_profile' %}" id="accountMenuButton" title="Account menu" aria-label="Open account menu" aria-haspopup="dialog" aria-expanded="false">
-                    <span class="nav__avatar"><img src="{{ request.user.profile.avatar_url }}"></span>
+                    <span class="nav__avatar {% if request.user.profile.login_streak >= 30 %}ring-final-boss{% elif request.user.profile.login_streak >= 21 %}ring-mythic{% elif request.user.profile.login_streak >= 14 %}ring-legendary{% elif request.user.profile.login_streak >= 7 %}ring-hot{% elif request.user.profile.login_streak >= 3 %}ring-warm{% endif %}"><img src="{{ request.user.profile.avatar_url }}"></span>
                 </a>
                 {% endif %}
             {% else %}

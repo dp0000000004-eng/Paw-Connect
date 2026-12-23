@@ -140,6 +140,42 @@ a { color: inherit; }
     border-radius: 50%;
     isolation: isolate;
 }
+
+.avatar-ring.ring-warm::before,
+.profile-avatar-ring.ring-warm::before,
+.public-avatar-ring.ring-warm::before { background:conic-gradient(from 0deg,#fb923c,#facc15,#fb923c); }
+.avatar-ring.ring-hot::before,
+.profile-avatar-ring.ring-hot::before,
+.public-avatar-ring.ring-hot::before {
+    background:conic-gradient(from 0deg,#f97316,#facc15,#f97316,#fb7185,#f97316);
+    animation-duration:2.7s;
+}
+.avatar-ring.ring-legendary::before,
+.profile-avatar-ring.ring-legendary::before,
+.public-avatar-ring.ring-legendary::before {
+    background:conic-gradient(from 0deg,#60a5fa,#a78bfa,#60a5fa,#22d3ee,#60a5fa);
+    animation-duration:2.1s;
+}
+.avatar-ring.ring-mythic::before,
+.profile-avatar-ring.ring-mythic::before,
+.public-avatar-ring.ring-mythic::before {
+    background:conic-gradient(from 0deg,#facc15,#a855f7,#22d3ee,#f472b6,#facc15);
+    animation-duration:1.55s;
+}
+.avatar-ring.ring-final-boss::before,
+.profile-avatar-ring.ring-final-boss::before,
+.public-avatar-ring.ring-final-boss::before {
+    background:conic-gradient(from 0deg,#f97316,#facc15,#22d3ee,#a855f7,#f472b6,#f97316);
+    animation-duration:1.05s;
+    filter:drop-shadow(0 0 5px rgba(250,204,21,.55));
+}
+.avatar-ring.ring-hot::after,.avatar-ring.ring-legendary::after,.avatar-ring.ring-mythic::after,.avatar-ring.ring-final-boss::after,
+.profile-avatar-ring.ring-hot::after,.profile-avatar-ring.ring-legendary::after,.profile-avatar-ring.ring-mythic::after,.profile-avatar-ring.ring-final-boss::after,
+.public-avatar-ring.ring-hot::after,.public-avatar-ring.ring-legendary::after,.public-avatar-ring.ring-mythic::after,.public-avatar-ring.ring-final-boss::after { animation-duration:2.7s; }
+.avatar-ring.ring-legendary::after,.profile-avatar-ring.ring-legendary::after,.public-avatar-ring.ring-legendary::after { animation-duration:2.1s; }
+.avatar-ring.ring-mythic::after,.profile-avatar-ring.ring-mythic::after,.public-avatar-ring.ring-mythic::after { animation-duration:1.55s; }
+.avatar-ring.ring-final-boss::after,.profile-avatar-ring.ring-final-boss::after,.public-avatar-ring.ring-final-boss::after { animation-duration:1.05s; box-shadow:0 0 11px #fff,0 0 18px #facc15; }
+
 .avatar-ring::before,
 .profile-avatar-ring::before,
 .public-avatar-ring::before {
