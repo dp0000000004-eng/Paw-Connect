@@ -25,24 +25,6 @@ New browser visitors must complete a Cloudflare Turnstile check once before
 accessing the site. After successful server-side verification, PawConnect stores
 a signed, HTTP-only, secure cookie in that browser for one year.
 
-Configure these environment variables in `.env` for local development and in
-the deployment environment for production:
-
-- `TURNSTILE_SITE_KEY` — the public site key from the Cloudflare dashboard.
-- `TURNSTILE_SECRET_KEY` — the private secret key; never expose or commit it.
-- `TURNSTILE_ALLOWED_HOSTNAMES` — comma-separated hostnames registered for
-  this Turnstile widget (for example, `paw-connect-0zgw.onrender.com`). If
-  omitted, the configured `ALLOWED_HOSTS` value is used.
-
-The hostname in the browser address bar must also be enabled in the widget's
-Cloudflare dashboard settings. For local development, use a test site key and
-secret from Cloudflare's Turnstile testing documentation, or register the
-local hostname you use (for example, `localhost` or `127.0.0.1`) with your
-widget. The hostname must match the browser URL, not just the production
-hostname.
-
-Serve the site over HTTPS so browsers accept the secure verification cookie.
-
 ## Screenshots
 
 # Home
@@ -60,35 +42,19 @@ Serve the site over HTTPS so browsers accept the secure verification cookie.
 # Sign Up
 ![Sign up page](Screenshots/CreateUser.png)
 
-## Modules & Team Split (5 people)
-
-| # | Module | Description | Owner |
-|---|--------|-------------|-------|
-| 1 | **FrontEnd** | Full FrontEnd with UI | CR |
-| 2 | **Attendance** | Mark/view attendance, extends existing Student Tracker | TBD |
-| 3 | **Documentation** | Post/view announcements, filter by department/year | TBD |
-| 4 | **Exams & Results** | Exam schedules, upload/view results (Exam, ExamResult models) | TBD |
-| 5 | **BackEnd & AI Study Assistant** | Topic-based question generation + AI answer feedback | TBD |
-
 ## Data Models (high level)
 
 **accounts**
 - `User` (extend Django's built-in) — role: student / faculty / admin
 - `Profile` — department, year, roll number
 
-**attendance**
-- `AttendanceRecord` — student, date, subject, status (present/absent)
-
-**notices**
-- `Notice` — title, body, posted_by, department, created_at
-
 **exams**
 - `Exam` — subject, date, max_marks
-- `ExamResult` — student, exam, marks_obtained
+- `ExamResult` — student, exam
 
 **ai_assistant**
 - `Question` — topic, text, generated_at
-- `Answer` — question, student, answer_text, ai_feedback, score
+- `Answer` — question, student, answer_text, ai_feedback
 
 ## AI Study Assistant — How It Works
 
@@ -96,7 +62,7 @@ Serve the site over HTTPS so browsers accept the secure verification cookie.
 2. Django view calls the AI API with a prompt: *"Generate one interview question about {topic}"*
 3. Question is saved to DB and rendered on the page
 4. Student submits an answer
-5. Django sends the answer back to the AI API asking for feedback/score
+5. Django sends the answer back to the AI API asking for feedback.
 6. Feedback is displayed and saved to `Answer` model
 
 ## MVP Scope (Mark ✓ If Complete a Task)
@@ -114,7 +80,6 @@ Serve the site over HTTPS so browsers accept the secure verification cookie.
 - [ ] Notice filtering by department/year
 
 **Explicitly out of scope for this project:**
-- Fee payment / financial modules
 - Mobile app
 - Real-time chat/notifications (WebSockets)
 - Any custom-trained ML model
@@ -301,3 +266,4 @@ This avoids painful merge conflicts later.
 - Keep static/template files namespaced under your app's own folder (e.g. `notices/templates/notices/`, `notices/static/notices/`)
 - Stuck for more than ~30 minutes? Ask the group instead of sitting on it
 - Never commit `.env`, `venv/`, or `db.sqlite3` — already excluded in `.gitignore`
+- Please request only help full commit .
