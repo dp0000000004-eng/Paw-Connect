@@ -88,13 +88,13 @@
     <div class="public-cover"></div>
     <div class="public-body">
       {% if banned %}
-        <span class="public-avatar-ring"><img class="public-avatar" src="{{ profile.avatar_url }}" alt="**********"></span>
+        <span class="public-avatar-ring {% if login_streak >= 30 %}ring-final-boss{% elif login_streak >= 21 %}ring-mythic{% elif login_streak >= 14 %}ring-legendary{% elif login_streak >= 7 %}ring-hot{% elif login_streak >= 3 %}ring-warm{% endif %}"><img class="public-avatar" src="{{ profile.avatar_url }}" alt="**********"></span>
       {% else %}
         {% if profile.user.is_staff %}
-        <span class="public-avatar-ring"><img class="public-avatar" src="{{ profile.admin_profile }}" alt="{{ profile.name }}"></span>
+        <span class="public-avatar-ring {% if login_streak >= 30 %}ring-final-boss{% elif login_streak >= 21 %}ring-mythic{% elif login_streak >= 14 %}ring-legendary{% elif login_streak >= 7 %}ring-hot{% elif login_streak >= 3 %}ring-warm{% endif %}"><img class="public-avatar" src="{{ profile.admin_profile }}" alt="{{ profile.name }}"></span>
 
         {% else %}
-        <span class="public-avatar-ring"><img class="public-avatar" src="{{ profile.avatar_url }}" alt="{{ profile.name }}"></span>
+        <span class="public-avatar-ring {% if login_streak >= 30 %}ring-final-boss{% elif login_streak >= 21 %}ring-mythic{% elif login_streak >= 14 %}ring-legendary{% elif login_streak >= 7 %}ring-hot{% elif login_streak >= 3 %}ring-warm{% endif %}"><img class="public-avatar" src="{{ profile.avatar_url }}" alt="{{ profile.name }}"></span>
 
         {% endif %}
       {% endif %}

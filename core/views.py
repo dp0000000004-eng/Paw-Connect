@@ -135,9 +135,6 @@ def public_profile_user_conn(request, user_id):
 
 
 
-# def login__view(request):
-#     if request.method == "POST"
-
 
 @login_required
 def edit_profile(request):
@@ -313,7 +310,7 @@ def api_comment_post(request, post_id):
 @renderer_classes([TemplateHTMLRenderer, JSONRenderer])
 def discover_profiles(request):
     query = request.GET.get("q", "").strip()
-    profiles = Profile.objects.select_related("user").all().order_by("id")
+    profiles = Profile.objects.select_related("user").all().order_by("-id")
 
     if query:
         profiles = profiles.filter(
@@ -334,6 +331,7 @@ def discover_profiles(request):
                 "username": profile.username,
                 "role": profile.get_role_display(),
                 "avatar": profile.admin_profile if profile.user.is_staff else profile.avatar_url,
+                "login_streak": profile.login_streak,
                 "url": reverse("core:global_profile", args=[profile.user_id]),
             })
         return JsonResponse({
@@ -397,3 +395,4 @@ def dislike_post(request, post_id):
 
     post.save()
     return redirect(request.META.get("HTTP_REFERER") or "core:user_profile")
+

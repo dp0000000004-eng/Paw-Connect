@@ -20,9 +20,9 @@
         {% for person in connections %}
           <article class="card connection-card">
             {% if person.user.is_staff %}
-              <span class="avatar-ring"><img class="avatar" src="{{ person.admin_profile }}" alt="{{ person.name }}"></span>
+              <span class="avatar-ring {% if person.login_streak >= 30 %}ring-final-boss{% elif person.login_streak >= 21 %}ring-mythic{% elif person.login_streak >= 14 %}ring-legendary{% elif person.login_streak >= 7 %}ring-hot{% elif person.login_streak >= 3 %}ring-warm{% endif %}"><img class="avatar" src="{{ person.admin_profile }}" alt="{{ person.name }}"></span>
             {% else %}
-              <span class="avatar-ring"><img class="avatar" src="{{ person.avatar_url }}" alt="{{ person.name }}"></span>
+              <span class="avatar-ring {% if person.login_streak >= 30 %}ring-final-boss{% elif person.login_streak >= 21 %}ring-mythic{% elif person.login_streak >= 14 %}ring-legendary{% elif person.login_streak >= 7 %}ring-hot{% elif person.login_streak >= 3 %}ring-warm{% endif %}"><img class="avatar" src="{{ person.avatar_url }}" alt="{{ person.name }}"></span>
 
             {% endif %}
 

@@ -192,6 +192,15 @@ body {
     mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
     animation: navAvatarRing 3.8s linear infinite;
 }
+.nav__avatar.ring-warm::before { background:conic-gradient(from 0deg,#fb923c,#facc15,#fb923c); }
+.nav__avatar.ring-hot::before { background:conic-gradient(from 0deg,#f97316,#facc15,#f97316,#fb7185,#f97316); animation-duration:2.7s; }
+.nav__avatar.ring-legendary::before { background:conic-gradient(from 0deg,#60a5fa,#a78bfa,#22d3ee,#60a5fa); animation-duration:2.1s; }
+.nav__avatar.ring-mythic::before { background:conic-gradient(from 0deg,#facc15,#a855f7,#22d3ee,#f472b6,#facc15); animation-duration:1.55s; }
+.nav__avatar.ring-final-boss::before { background:conic-gradient(from 0deg,#f97316,#facc15,#22d3ee,#a855f7,#f472b6,#f97316); animation-duration:1.05s; filter:drop-shadow(0 0 4px rgba(250,204,21,.55)); }
+.nav__avatar.ring-hot::after { animation-duration:2.7s; }
+.nav__avatar.ring-legendary::after { animation-duration:2.1s; }
+.nav__avatar.ring-mythic::after { animation-duration:1.55s; }
+.nav__avatar.ring-final-boss::after { animation-duration:1.05s; box-shadow:0 0 10px #fff,0 0 14px #facc15; }
 .nav__avatar::after {
     content: "";
     position: absolute;

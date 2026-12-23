@@ -46,7 +46,7 @@
           {% if profile.user.is_staff %}
             {% with avatar=profile.admin_profile %}
               <article class="card discover-person" data-search="{{ profile.name|lower }} {{ profile.username|lower }} {{ profile.get_role_display|lower }} {{ profile.bio|lower }}">
-                <span class="avatar-ring"><img class="avatar" src="{{ avatar }}" alt="{{ profile.name }}"></span>
+                <span class="avatar-ring {% if profile.login_streak >= 30 %}ring-final-boss{% elif profile.login_streak >= 21 %}ring-mythic{% elif profile.login_streak >= 14 %}ring-legendary{% elif profile.login_streak >= 7 %}ring-hot{% elif profile.login_streak >= 3 %}ring-warm{% endif %}"><img class="avatar" src="{{ avatar }}" alt="{{ profile.name }}"></span>
                 <div class="person-details">
                   <a class="person-name" href="{% url 'core:global_profile' profile.user_id %}">{{ profile.name }}</a>
                   <div class="person-meta muted">@{{ profile.username }} &middot; {{ profile.get_role_display }}</div>
@@ -55,7 +55,7 @@
             {% endwith %}
           {% else %}
             <article class="card discover-person" data-search="{{ profile.name|lower }} {{ profile.username|lower }} {{ profile.get_role_display|lower }} {{ profile.bio|lower }}">
-              <span class="avatar-ring"><img class="avatar" src="{{ profile.avatar_url }}" alt="{{ profile.name }}"></span>
+              <span class="avatar-ring {% if profile.login_streak >= 30 %}ring-final-boss{% elif profile.login_streak >= 21 %}ring-mythic{% elif profile.login_streak >= 14 %}ring-legendary{% elif profile.login_streak >= 7 %}ring-hot{% elif profile.login_streak >= 3 %}ring-warm{% endif %}"><img class="avatar" src="{{ profile.avatar_url }}" alt="{{ profile.name }}"></span>
               <div class="person-details">
                 <a class="person-name" href="{% url 'core:global_profile' profile.user_id %}">{{ profile.name }}</a>
                 <div class="person-meta muted">@{{ profile.username }} &middot; {{ profile.get_role_display }}</div>
@@ -91,7 +91,9 @@
     article.className = "card discover-person";
 
     const ring = document.createElement("span");
-    ring.className = "avatar-ring";
+    const streak = Number(profile.login_streak || 0);
+    const tier = streak >= 30 ? "ring-final-boss" : streak >= 21 ? "ring-mythic" : streak >= 14 ? "ring-legendary" : streak >= 7 ? "ring-hot" : streak >= 3 ? "ring-warm" : "";
+    ring.className = ["avatar-ring", tier].filter(Boolean).join(" ");
     const image = document.createElement("img");
     image.className = "avatar";
     image.src = profile.avatar;
@@ -112,32 +114,12 @@
     return article;
   }
 
-  function renderPagination(data) {
-    pagination.replaceChildren();
-    if (data.num_pages <= 1) return;
-    if (data.has_previous) {
-      const previous = document.createElement("button");
-      previous.className = "btn";
-      previous.type = "button";
-      previous.textContent = "Previous";
-      previous.addEventListener("click", () => loadProfiles(data.page - 1));
-      pagination.append(previous);
-    }
-    if (data.has_next) {
-      const next = document.createElement("button");
-      next.className = "btn";
-      next.type = "button";
-      next.textContent = "Next";
-      next.addEventListener("click", () => loadProfiles(data.page + 1));
-      pagination.append(next);
-    }
-  }
+
 
   async function loadProfiles(page = 1) {
     const params = new URLSearchParams({
       format: "json",
       q: searchInput.value.trim(),
-      page: String(page),
     });
     const response = await fetch(`${window.location.pathname}?${params}`);
     if (!response.ok) return;
@@ -153,8 +135,6 @@
         : "No users to discover right now.";
       emptyMessage.style.display = data.profiles.length ? "none" : "block";
     }
-    renderPagination(data);
-
     const pageParams = new URLSearchParams();
     if (searchInput.value.trim()) pageParams.set("q", searchInput.value.trim());
     if (page > 1) pageParams.set("page", String(page));
