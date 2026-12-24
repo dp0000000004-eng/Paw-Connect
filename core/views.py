@@ -17,6 +17,7 @@ from rest_framework.renderers import JSONRenderer, TemplateHTMLRenderer
 from rest_framework.decorators import throttle_classes
 from .throttle import ProfileThrottle, ConnectionThrottle
 from django.contrib.auth import logout
+from better_profanity import profanity
 
 
 
@@ -296,7 +297,7 @@ def api_dislike_post(request, post_id):
 def api_comment_post(request, post_id):
     post = get_object_or_404(Post, id=post_id)
     text = request.POST.get("comment").strip()
-    if profanity.contains_profanity(text):
+    if profanity.contains_profanity(text=text):
         profile = Profile.objects.get(user=request.user)
         profile.banned = True
         profile.save()

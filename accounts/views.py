@@ -122,6 +122,12 @@ def login_view(request):
             username=username,
             password=password
         )
+        if user:
+            profile = Profile.objects.get(user=user)
+        else:  messages.error(request,"Invalid Credentials! "); return redirect("user:login")
+        if profile.banned:
+            messages.error(request, message="Your account has been banned :(")
+            return redirect("user:login")
 
         if user is not None:
             login(
