@@ -16,6 +16,8 @@ from rest_framework.decorators import api_view, renderer_classes
 from rest_framework.renderers import JSONRenderer, TemplateHTMLRenderer
 from rest_framework.decorators import throttle_classes
 from .throttle import ProfileThrottle, ConnectionThrottle
+from better_profanity import profanity
+from django.contrib.auth import logout
 
 
 
@@ -64,6 +66,8 @@ def user_profile(request):
     except EmptyPage:
         posts = []
 
+
+    
     if profile.user.is_staff:
         user_avatar = profile.admin_profile
     else:
@@ -292,17 +296,28 @@ def api_dislike_post(request, post_id):
 @require_POST
 def api_comment_post(request, post_id):
     post = get_object_or_404(Post, id=post_id)
-    text = request.POST.get("comment", "").strip()
+    text = request.POST.get("comment").strip()
+    if profanity.contains_profanity(text):
+        profile = Profile.objects.get(user=request.user)
+        profile.banned = True
+        profile.save()
+        logout(request)
+        return JsonResponse({"error":"You are banned"}, status=400)
     if not text:
         return JsonResponse({"error": "Comment cannot be empty."}, status=400)
     if len(text) > 255:
         return JsonResponse({"error": "Comment is too long."}, status=400)
 
-    comment = PostComment.objects.create(by=request.user.profile, to=post, comment=text)
+    comment = PostComment.objects.create(by=request.user.profile, comment=text)
+    post.comments.add(comment)
+    profile = comment.by
+    avatar = profile.admin_profile if profile.user.is_staff else profile.avatar_url
     return JsonResponse({
         "id": comment.id,
         "text": comment.comment,
         "author": comment.by.name,
+        "username": comment.by.username,
+        "avatar": avatar,
     }, status=201)
 
 
