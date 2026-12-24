@@ -318,6 +318,8 @@ def api_comment_post(request, post_id):
         "author": comment.by.name,
         "username": comment.by.username,
         "avatar": avatar,
+        "like_url": reverse("core:comment_like", args=[comment.id]),
+        "dislike_url": reverse("core:comment_dislike", args=[comment.id]),
     }, status=201)
 
 
@@ -411,3 +413,48 @@ def dislike_post(request, post_id):
     post.save()
     return redirect(request.META.get("HTTP_REFERER") or "core:user_profile")
 
+
+@login_required
+@require_POST
+def like_comment(request, comment_id):
+    comment = get_object_or_404(PostComment, id=comment_id)
+    profile = request.user.profile
+
+    if comment.like_by.filter(id=profile.id).exists():
+        comment.like_by.remove(profile)
+    else:
+        comment.like_by.add(profile)
+        comment.dislike_by.remove(profile)
+
+    comment.like = comment.like_by.count()
+    comment.dislike = comment.dislike_by.count()
+    comment.save(update_fields=("like", "dislike"))
+    return JsonResponse({
+        "liked": comment.like_by.filter(id=profile.id).exists(),
+        "disliked": comment.dislike_by.filter(id=profile.id).exists(),
+        "like_count": comment.like,
+        "dislike_count": comment.dislike,
+    })
+
+
+@login_required
+@require_POST
+def dislike_comment(request, comment_id):
+    comment = get_object_or_404(PostComment, id=comment_id)
+    profile = request.user.profile
+
+    if comment.dislike_by.filter(id=profile.id).exists():
+        comment.dislike_by.remove(profile)
+    else:
+        comment.dislike_by.add(profile)
+        comment.like_by.remove(profile)
+
+    comment.like = comment.like_by.count()
+    comment.dislike = comment.dislike_by.count()
+    comment.save(update_fields=("like", "dislike"))
+    return JsonResponse({
+        "liked": comment.like_by.filter(id=profile.id).exists(),
+        "disliked": comment.dislike_by.filter(id=profile.id).exists(),
+        "like_count": comment.like,
+        "dislike_count": comment.dislike,
+    })
