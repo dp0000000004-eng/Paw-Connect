@@ -23,11 +23,11 @@
             </div>
             <p>{{ post_comment.comment }}</p>
             <div class="comment-reactions">
-              <button class="comment-reaction comment-like" type="button" data-api-template="/api/comment/{id}/like/" aria-label="Like comment">
+              <button class="comment-reaction comment-like" type="button" data-api-url="{% url 'core:comment_like' post_comment.id %}" aria-label="Like comment">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 10.5v10h-4v-10h4Zm0 0 3.2-7c.7-.2 1.5.2 1.7.9l.8 3.1v3h5.3c1.4 0 2.5 1.2 2.3 2.6l-1 6.1a2.4 2.4 0 0 1-2.3 2H7.5"/></svg>
                 <span>{{ post_comment.like }}</span>
               </button>
-              <button class="comment-reaction comment-dislike" type="button" data-api-template="/api/comment/{id}/dislike/" aria-label="Dislike comment">
+              <button class="comment-reaction comment-dislike" type="button" data-api-url="{% url 'core:comment_dislike' post_comment.id %}" aria-label="Dislike comment">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 13.5v-10h-4v10h4Zm0 0 3.2 7c.7.2 1.5-.2 1.7-.9l.8-3.1v-3h5.3c1.4 0 2.5-1.2 2.3-2.6l-1-6.1a2.4 2.4 0 0 0-2.3-2H7.5"/></svg>
                 <span>{{ post_comment.dislike }}</span>
               </button>

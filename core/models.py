@@ -162,7 +162,10 @@ class PostComment(models.Model):
     comment = models.CharField(max_length=255)
     at = models.DateTimeField(auto_now_add=True)
     like = models.PositiveIntegerField(default=0)
+    like_by = models.ManyToManyField(Profile, related_name="liked_by_to_comment", blank=True)
     dislike = models.PositiveIntegerField(default=0)
+    dislike_by = models.ManyToManyField(Profile, related_name="disliked_by_to_comment", blank=True)
+
 
 
     def __str__(self):
@@ -176,7 +179,7 @@ class Post(models.Model):
     dislike = models.PositiveIntegerField(default=0)
     like_by = models.ManyToManyField(Profile, related_name="liked_by", blank=True)
     dislike_by = models.ManyToManyField(Profile, related_name="disliked_by", blank=True)
-    comments = models.ManyToManyField(PostComment, related_name="post_reply", null=True, blank=True)
+    comments = models.ManyToManyField(PostComment, related_name="post_reply", blank=True)
 
 
     def __str__(self):

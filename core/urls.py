@@ -24,4 +24,6 @@ urlpatterns = [
     path('api/post/<int:post_id>/like/', views.api_like_post, name="api_like_post"),
     path('api/post/<int:post_id>/dislike/', views.api_dislike_post, name="api_dislike_post"),
     path('api/post/<int:post_id>/comment/', views.api_comment_post, name="api_comment_post"),
+    path('api/comment/<int:comment_id>/like/', views.like_comment, name="comment_like"),
+    path('api/comment/<int:comment_id>/dislike/', views.dislike_comment, name="comment_dislike"),
 ]
