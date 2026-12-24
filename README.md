@@ -1,251 +1,225 @@
-# Campus Connect
-## Unified College Portal with AI Study Assistant
+<p align="center">
+  <img src="static/images/brand.svg" alt="PawBytes" height="72">
+</p>
 
-5th Semister major project — Diploma in Computer Engineering & IoT, Government Polytechnic Angul.
+<h1 align="center">Paw-Connect</h1>
 
-**Group:** PawBytes
+<p align="center"><b>One campus. One community. One connected experience.</b></p>
 
-## Idea
+<p align="center">
+  A Django campus portal for students and faculty — profiles, connections,<br>
+  community posts, campus information and an AI study companion.
+</p>
 
-A single web portal that replaces scattered offline/manual processes (attendance registers, notice boards, result sheets) with one role-based system for students, faculty, and admin — plus an AI-powered study assistant that generates practice questions and gives instant feedback on answers.
 
-The goal is a project that's genuinely useful day-to-day on campus, buildable by a 5-person team new to frontend development, and includes one standout technical feature (AI integration) without requiring any machine learning background.
-
-## Tech Stack
-
-- **Backend:** Django
-- **Frontend:** Django templates + HTML + CSS + JS
-- **Database:** PostgreSQL
-- **AI:** External LLM API
-- **Deployment:** Render
-
-## Cloudflare Turnstile
-
-New browser visitors must complete a Cloudflare Turnstile check once before
-accessing the site. After successful server-side verification, PawConnect stores
-a signed, HTTP-only, secure cookie in that browser for one year.
-
-Configure these environment variables in `.env` for local development and in
-the deployment environment for production:
-
-- `TURNSTILE_SITE_KEY` — the public site key from the Cloudflare dashboard.
-- `TURNSTILE_SECRET_KEY` — the private secret key; never expose or commit it.
-- `TURNSTILE_ALLOWED_HOSTNAMES` — comma-separated hostnames registered for
-  this Turnstile widget (for example, `paw-connect-0zgw.onrender.com`). If
-  omitted, the configured `ALLOWED_HOSTS` value is used.
-
-The hostname in the browser address bar must also be enabled in the widget's
-Cloudflare dashboard settings. For local development, use a test site key and
-secret from Cloudflare's Turnstile testing documentation, or register the
-local hostname you use (for example, `localhost` or `127.0.0.1`) with your
-widget. The hostname must match the browser URL, not just the production
-hostname.
-
-Serve the site over HTTPS so browsers accept the secure verification cookie.
-
-## Screenshots
-
-# Home
-![Home page](Screenshots/Home.png)
-
-# About
-![About page](Screenshots/About.png)
-
-# Paw AI — Study Assistant
-![Paw AI chat](Screenshots/PawAI.png)
-
-# Login
-![Login page](Screenshots/Login.png)
-
-# Sign Up
-![Sign up page](Screenshots/CreateUser.png)
-
-## Modules & Team Split (5 people)
-
-| # | Module | Description | Owner |
-|---|--------|-------------|-------|
-| 1 | **FrontEnd** | Full FrontEnd with UI | CR |
-| 2 | **Attendance** | Mark/view attendance, extends existing Student Tracker | TBD |
-| 3 | **Documentation** | Post/view announcements, filter by department/year | TBD |
-| 4 | **Exams & Results** | Exam schedules, upload/view results (Exam, ExamResult models) | TBD |
-| 5 | **BackEnd & AI Study Assistant** | Topic-based question generation + AI answer feedback | TBD |
-
-## Data Models (high level)
-
-**accounts**
-- `User` (extend Django's built-in) — role: student / faculty / admin
-- `Profile` — department, year, roll number
-
-**attendance**
-- `AttendanceRecord` — student, date, subject, status (present/absent)
-
-**notices**
-- `Notice` — title, body, posted_by, department, created_at
-
-**exams**
-- `Exam` — subject, date, max_marks
-- `ExamResult` — student, exam, marks_obtained
-
-**ai_assistant**
-- `Question` — topic, text, generated_at
-- `Answer` — question, student, answer_text, ai_feedback, score
-
-## AI Study Assistant — How It Works
-
-1. Student picks a topic (e.g. DBMS, OOP, Networking, IoT etc.)
-2. Django view calls the AI API with a prompt: *"Generate one interview question about {topic}"*
-3. Question is saved to DB and rendered on the page
-4. Student submits an answer
-5. Django sends the answer back to the AI API asking for feedback/score
-6. Feedback is displayed and saved to `Answer` model
-
-## MVP Scope (Mark ✓ If Complete a Task)
-
-**Must-have (MVP):**
-- [x] Login/signup with role-based redirect (student/faculty/admin dashboards)
-- [ ] Notices board — post (faculty/admin) and view (all)
-- [ ] Exam results — admin uploads, student views their own
-- [x] AI Study Assistant — pick topic → get question → submit answer → get AI feedback
-- [x] Basic responsive UI, consistent theme across all modules
-
-**Nice-to-have (if time permits):**
-- [x] AI feedback includes a score out of 10, not just text
-- [x] Student dashboard shows AI practice history
-- [ ] Notice filtering by department/year
-
-**Explicitly out of scope for this project:**
-- Fee payment / financial modules
-- Mobile app
-- Real-time chat/notifications (WebSockets)
-- Any custom-trained ML model
-
-## Repo Structure
-
-Each app has its own **namespaced** templates and static folders (app name repeated inside, e.g. `attendance/templates/attendance/`) so filenames never collide across apps. Shared layout (navbar, footer, global theme) lives once at the project root in `templates/layout.html`, and every app template extends it.
-
-```
-Paw-Connect/
-├── accounts/
-│   ├── templates/
-│   │   └── accounts/
-│   │       ├── login.html
-│   │       └── signup.html
-│   ├── static/
-│   │   └── accounts/
-│   │       └── style.css
-│   ├── models.py
-│   ├── views.py
-│   └── urls.py
-|
-├── notices/
-│   ├── templates/
-│   │   └── notices/
-│   │       └── list.html
-│   ├── static/
-│   │   └── notices/
-│   │       └── style.css
-│   ├── models.py
-│   ├── views.py
-│   └── urls.py
-│
-├── exams/
-│   ├── templates/
-│   │   └── exams/
-│   │       ├── results.html
-│   │       └── schedule.html
-│   ├── static/
-│   │   └── exams/
-│   │       └── style.css
-│   ├── models.py
-│   ├── views.py
-│   └── urls.py
-│
-├── ai_assistant/
-│   ├── templates/
-│   │   └── ai_assistant/
-│   │       ├── topic_select.html
-│   │       └── question.html
-│   ├── static/
-│   │   └── ai_assistant/
-│   │       └── style.css
-│   ├── models.py
-│   ├── views.py
-│   └── urls.py
-│
-├── templates/                  # project-level, shared across all apps
-│   └── layout.html              # navbar, footer, global theme — every app template extends this
-│
-├── static/                     # project-level, shared across all apps
-│   └── css/
-│       └── main.css             # global theme: colors, fonts, layout
-│
-├── Campus_Connect/              # project settings
-│   ├── settings.py
-│   ├── urls.py                  # includes each app's urls.py
-│   └── wsgi.py
-|
-├── manage.py
-├── requirements.txt
-└── README.md
-```
-
-**⚠️ Note on `settings.py`:** set `TEMPLATES[0]['DIRS'] = [BASE_DIR / "templates"]` so Django finds the shared `layout.html`, and keep `APP_DIRS: True` so it also finds each app's own namespaced templates.
 
 ---
 
-# Contributing to PawConnect
+```text
+CAMPUS ───── COMMUNITY ───── CLARITY
+   │              │               │
+   └── Paw-Connect brings it together ─┘
+```
 
-Setup and workflow guide for the PawBytes team.
+## About Paw-Connect
 
-## 1. Clone the Repo (one-time)
+Paw-Connect brings scattered campus activities into a single, friendly web portal. Instead of relying only on notice boards, registers, result sheets, and separate conversations, users get role-based access to campus services and a shared community experience.
+
+The project combines practical college workflows with a social campus layer:
+
+- discover and connect with people across campus
+- share profile updates and posts
+- react to and comment on posts
+- access role-aware campus information
+- practise with Paw AI and receive instant AI feedback
+
+
+---
+
+## What is inside
+
+| Area | Status | What it provides |
+|---|:---:|---|
+| Accounts & profiles | ✅ | Registration, login, profiles, avatars, roles, privacy and streaks |
+| Campus community | ✅ | User discovery, connection requests, posts, reactions and comments |
+| Paw AI | ✅ | Topic-based study questions and AI answer feedback |
+| Notices | Planned | Campus announcements and notice-related workflows |
+| Exams & results | Planned | Exam schedules and result-oriented modules |
+| Attendance | Planned | Attendance mark/view workflows |
+
+---
+
+## Core experience
+
+### Community
+Profiles, campus discovery, connection requests, posts, likes, dislikes and a responsive comments dialog.
+
+### Role-aware portal
+Student, faculty and administrative experiences built around the needs of a college campus.
+
+### Paw AI
+A study assistant that helps students select a topic, receive practice questions and submit answers for AI feedback.
+
+### Modern responsive UI
+Django-rendered pages enhanced with HTML, CSS and JavaScript for desktop and mobile use.
+
+---
+
+## Screenshots
+
+<div align="center">
+
+### Home
+<img src="Screenshots/Home.png" alt="Paw-Connect home page" width="850">
+
+### About
+<img src="Screenshots/About.png" alt="Paw-Connect about page" width="850">
+
+### Paw AI
+<img src="Screenshots/PawAI.png" alt="Paw AI study assistant" width="850">
+
+### Login
+<img src="Screenshots/Login.png" alt="Paw-Connect login page" width="850">
+
+### Sign up
+<img src="Screenshots/CreateUser.png" alt="Paw-Connect sign up page" width="850">
+
+</div>
+
+---
+
+## Technology
+
+- **Backend:** Django
+- **API and serializers:** Django REST Framework
+- **Templates:** Django templates
+- **Frontend:** HTML, CSS and JavaScript
+- **Local database:** SQLite
+- **Production database:** PostgreSQL
+- **AI:** External LLM/API integration
+- **Security:** Cloudflare Turnstile
+- **Static/production helpers:** WhiteNoise
+- **Deployment:** Render-ready configuration
+
+---
+
+## Repository layout
+
+```text
+Paw-Connect/
+├── accounts/       # authentication and account workflows
+├── core/           # profiles, community, connections and posts
+├── ai_assistant/   # Paw AI study assistant
+├── exams/          # exams and results
+├── notices/        # announcements
+├── static/         # shared project assets
+├── templates/      # project-level templates
+├── Screenshots/    # project screenshots
+├── Campus_Connect/ # Django settings and root URLs
+├── manage.py
+└── requirements.txt
+```
+
+Each Django app keeps its own templates and static files namespaced to avoid cross-app filename collisions.
+
+---
+
+## Run locally
+
+### 1. Clone
 
 ```bash
 git clone https://github.com/dp0000000004-eng/Paw-Connect.git
 cd Paw-Connect
 ```
 
-## 2. Set Up Your Environment (one-time)
+### 2. Create a virtual environment
 
-Create and activate a virtual environment:
+**Windows**
+
+```powershell
+python -m venv venv
+venv\Scripts\activate
+```
+
+**macOS/Linux**
 
 ```bash
-python -m venv venv
-
-# Windows
-venv\Scripts\activate
-
-# Mac/Linux/WSL
+python3 -m venv venv
 source venv/bin/activate
 ```
 
-Install dependencies:
+### 3. Install dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-Create a `.env` file in the project root (this is **not** in git — get the actual values from the group):
+### 4. Configure environment variables
 
-```
-SECRET_KEY=your-django-secret-key
-AI_API_KEY=your-ai-api-key
+Create `.env` in the project root:
+
+```dotenv
+SECRET_KEY=replace-with-a-long-random-secret
 DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
+DATABASE_URL=postgresql://user:password@host:5432/paw_connect
+
+AI_API_KEY=replace-with-your-provider-key
+
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
+TURNSTILE_ALLOWED_HOSTNAMES=localhost,127.0.0.1
 ```
 
-Run migrations and start the server to confirm everything works:
+Only expose public Turnstile values in templates; keep the secret key server-side.
+
+> For production, set `DATABASE_URL` to a PostgreSQL connection string and run migrations in the deployment environment. The local SQLite configuration remains useful for development.
+
+### 5. Prepare and run
 
 ```bash
 python manage.py migrate
 python manage.py runserver
 ```
 
-## 3. Project Structure
+Open `http://127.0.0.1:8000/`.
 
-Each Django app is self-contained — work inside your own app's folder only. See **Repo Structure** above.
+---
 
-## 4. Branching
+## Cloudflare Turnstile
 
-Never work directly on `main`. Always branch off it:
+New browser visitors complete a Turnstile check before accessing the site. A successful server-side verification is stored in a signed, HTTP-only, secure browser cookie.
+
+Configure:
+
+- `TURNSTILE_SITE_KEY` — public widget/site key
+- `TURNSTILE_SECRET_KEY` — private server-side secret
+- `TURNSTILE_ALLOWED_HOSTNAMES` — comma-separated allowed hostnames
+
+Use HTTPS in production and make sure the browser hostname is registered for the Turnstile widget.
+
+---
+
+## Project roadmap
+
+- [x] Login and role-aware account flows
+- [x] Profiles, connections and campus discovery
+- [x] Community posts and comments
+- [x] Paw AI study assistant
+- [ ] Notices board completion and filtering
+- [ ] Exam schedules and result workflows
+- [ ] Attendance mark/view workflows
+- [ ] Expanded mobile navigation and accessibility
+- [ ] Notification experience
+
+---
+
+## Team workflow
+
+### Branching
+
+Never work directly on `main`.
 
 ```bash
 git checkout main
@@ -253,51 +227,36 @@ git pull origin main
 git checkout -b feature/<module-name>
 ```
 
-Examples: `feature/notices`, `feature/attendance`, `feature/exams`, `feature/accounts`, `feature/ai-assistant`
+Example branches:
 
-## 5. Committing
+- `feature/notices`
+- `feature/attendance`
+- `feature/exams`
+- `feature/community`
+- `feature/ai-assistant`
 
-Commit small and often — not one giant commit at the end.
+### Commit and pull request
 
 ```bash
 git add .
 git commit -m "Add Notice model and list view"
-```
-
-Write clear, short commit messages describing what changed.
-
-## 6. Pushing & Opening a Pull Request
-
-```bash
 git push origin feature/<module-name>
 ```
 
-Then on GitHub:
-1. Open the repo — you'll see a prompt to compare & open a pull request for your branch
-2. Base: `main` ← Compare: `feature/<module-name>`
-3. Add a short description of what you built
-4. Click **Create pull request**
+Open a pull request against `main`, add a concise summary, and request review before merging.
 
-## 7. Review & Merge
+### Working rules
 
-- Another teammate reviews the PR before merging — check it runs locally, no conflicts with `main`
-- Once approved, click **Merge pull request**
-- Delete the branch after merging
+- Keep app templates and static files namespaced.
+- Pull `main` before starting new work.
+- Ask the team instead of staying blocked for a long time.
+- Never commit `.env`, virtual environments or `db.sqlite3`.
+- Keep secrets out of source control and screenshots.
 
-## 8. Stay in Sync
+---
 
-Before starting any new work, always pull the latest `main`:
+<div align="center">
 
-```bash
-git checkout main
-git pull origin main
-```
+Made with paws, patience and Python by **PawBytes** 🐾
 
-This avoids painful merge conflicts later.
-
-## Working Rules
-
-- All page templates extend the shared `templates/layout.html` — don't create a separate layout per app
-- Keep static/template files namespaced under your app's own folder (e.g. `notices/templates/notices/`, `notices/static/notices/`)
-- Stuck for more than ~30 minutes? Ask the group instead of sitting on it
-- Never commit `.env`, `venv/`, or `db.sqlite3` — already excluded in `.gitignore`
+</div>
