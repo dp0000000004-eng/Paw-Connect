@@ -16,7 +16,6 @@ from rest_framework.decorators import api_view, renderer_classes
 from rest_framework.renderers import JSONRenderer, TemplateHTMLRenderer
 from rest_framework.decorators import throttle_classes
 from .throttle import ProfileThrottle, ConnectionThrottle
-from better_profanity import profanity
 from django.contrib.auth import logout
 
 
