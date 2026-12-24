@@ -124,6 +124,39 @@
 .comment-send { border:0; border-radius:999px; padding:8px 14px; background:#2563eb; color:#fff; font:inherit; font-weight:750; cursor:pointer; }
 .local-comments { display:grid; gap:6px; }
 .local-comment { margin:0; padding:8px 12px; border-radius:10px; background:#f8fafc; color:#334155; }
+.comment-dialog {
+  width:min(480px,calc(100vw - 24px)); height:100dvh; max-height:none; margin:0 0 0 auto; padding:0;
+  border:0; border-left:1px solid var(--line); background:var(--surface-solid); color:var(--ink);
+  box-shadow:-18px 0 50px rgba(15,23,42,.22);
+}
+.comment-dialog::backdrop { background:rgba(15,23,42,.45); backdrop-filter:blur(2px); }
+.comment-dialog-shell { height:100%; display:grid; grid-template-rows:auto auto 1fr auto; min-height:0; }
+.comment-dialog-header { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--line); }
+.comment-dialog-header h2 { margin:0; font-size:18px; }
+.comment-dialog-close { width:36px; height:36px; border:0; border-radius:50%; background:#f1f5f9; color:#334155; font-size:26px; line-height:1; cursor:pointer; }
+.comment-post-preview { padding:12px 18px; border-bottom:1px solid var(--line); }
+.comment-post-preview strong { font-size:13px; }
+.comment-post-preview p { margin:5px 0 0; line-height:1.45; white-space:pre-wrap; }
+.comment-list { overflow-y:auto; padding:8px 18px 18px; }
+.comment-item { display:flex; gap:10px; padding:10px 0; }
+.comment-avatar { width:36px; height:36px; flex:none; border-radius:50%; object-fit:cover; }
+.comment-content { min-width:0; flex:1; }
+.comment-meta { display:flex; align-items:baseline; gap:8px; }
+.comment-meta strong { font-size:13px; }
+.comment-meta span { color:var(--muted); font-size:11px; }
+.comment-content p { margin:3px 0 6px; overflow-wrap:anywhere; line-height:1.45; }
+.comment-reactions { display:flex; gap:6px; }
+.comment-reaction { display:inline-flex; align-items:center; gap:4px; border:0; background:transparent; color:var(--muted); cursor:pointer; font:inherit; font-weight:700; padding:2px 5px; }
+.comment-reaction svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; }
+.comment-reaction.is-active { color:#2563eb; }
+.comment-empty { color:var(--muted); text-align:center; padding:28px 12px; }
+.comment-dialog-compose { display:flex; align-items:center; gap:8px; padding:12px 14px; border-top:1px solid var(--line); background:var(--surface-solid); }
+.comment-dialog-compose input { flex:1; min-width:0; border:1px solid #cfd6e1; border-radius:999px; padding:9px 13px; font:inherit; outline:none; }
+.comment-dialog-compose input:focus { border-color:#93b4fb; box-shadow:0 0 0 3px rgba(37,99,235,.1); }
+@media(max-width:620px){
+  .comment-dialog { width:100%; height:min(78dvh,680px); max-height:78dvh; margin:auto 0 0; align-self:end; border-left:0; border-top:1px solid var(--line); border-radius:18px 18px 0 0; }
+  .comment-dialog-shell { height:min(78dvh,680px); }
+}
 @keyframes likePop { 0%{transform:scale(.8) rotate(-8deg)} 55%{transform:scale(1.22) rotate(7deg)} 100%{transform:scale(1) rotate(0)} }
 @keyframes sparkle { 0%{opacity:1;transform:scale(.35)} 100%{opacity:0;transform:scale(1.55) translateY(-8px)} }
 @media(max-width:860px){
@@ -253,18 +286,12 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 13.5v-10h-4v10h4Zm0 0 3.2 7c.7.2 1.5-.2 1.7-.9l.8-3.1v-3h5.3c1.4 0 2.5-1.2 2.3-2.6l-1-6.1a2.4 2.4 0 0 0-2.3-2H7.5"/></svg>
                 <span class="post-action-count">{{ post.dislike }}</span>
               </button>
-              <button class="post-action comment" type="button" aria-expanded="false" title="Comment">
+              <button class="post-action comment" type="button" aria-haspopup="dialog" aria-controls="comments-post-{{ post.id }}" title="Comment">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 9.5 9.5 0 0 1-3.8-.8L3 21l1.8-4.7A8.3 8.3 0 0 1 3 11.5 8.5 8.5 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5Z"/></svg>
                 <span>Comment</span>
               </button>
             </div>
-            <div class="comment-panel">
-              <div class="local-comments"></div>
-              <form class="comment-compose" data-api-url="{% url 'core:api_comment_post' post.id %}">
-                <input type="text" maxlength="300" placeholder="Write a comment…" aria-label="Comment">
-                <button class="comment-send" type="submit">Send</button>
-              </form>
-            </div>
+              {% include "core/comment_dialog.html" %}
           </article>
           {% endfor %}
         </div>
@@ -279,12 +306,18 @@ function getCookie(name) {
 }
 
 async function apiPost(url, body) {
-  const options = {method: 'POST', headers: {'X-CSRFToken': getCookie('csrftoken')}};
+  const csrfToken = getCookie('csrftoken') ||
+    (document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '');
+  const options = {method: 'POST', headers: {'X-CSRFToken': csrfToken}, credentials: 'same-origin'};
   if (body) {
     options.headers['Content-Type'] = 'application/x-www-form-urlencoded';
-    options.body = new URLSearchParams(body);
+    options.body = new URLSearchParams({...body, csrfmiddlewaretoken: csrfToken});
   }
   const response = await fetch(url, options);
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error(response.redirected ? 'Session changed. Refresh and try again.' : 'Server did not return JSON.');
+  }
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Request failed.');
   return data;
@@ -323,7 +356,6 @@ document.querySelectorAll('.post-card').forEach(function(card) {
   const like = card.querySelector('.like');
   const dislike = card.querySelector('.dislike');
   const comment = card.querySelector('.comment');
-  const panel = card.querySelector('.comment-panel');
 
   async function react(button) {
     button.disabled = true;
@@ -347,29 +379,63 @@ document.querySelectorAll('.post-card').forEach(function(card) {
   like.addEventListener('click', function() { react(like); });
   dislike.addEventListener('click', function() { react(dislike); });
 
+  const dialog = card.querySelector('.comment-dialog');
   comment.addEventListener('click', function() {
-    const open = panel.classList.toggle('open');
-    comment.classList.toggle('is-active', open);
-    comment.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) panel.querySelector('input').focus();
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  });
+  dialog.querySelector('.comment-dialog-close').addEventListener('click', function() {
+    dialog.close();
+  });
+  dialog.addEventListener('click', function(event) {
+    if (event.target === dialog) dialog.close();
   });
 
-  card.querySelector('.comment-compose').addEventListener('submit', async function(event) {
+  dialog.querySelector('.comment-dialog-compose').addEventListener('submit', async function(event) {
     event.preventDefault();
-    const input = this.querySelector('input');
+    const input = this.querySelector('input[name="comment"]');
+    const submitButton = this.querySelector('button[type="submit"]');
     const text = input.value.trim();
     if (!text) return;
+    submitButton.disabled = true;
     try {
       const data = await apiPost(this.dataset.apiUrl, {comment: text});
-      const commentText = document.createElement('p');
-      commentText.className = 'local-comment';
-      commentText.textContent = data.author + ': ' + data.text;
-      card.querySelector('.local-comments').appendChild(commentText);
+      const empty = dialog.querySelector('.comment-empty');
+      if (empty) empty.remove();
+      const item = document.createElement('article');
+      item.className = 'comment-item';
+      item.dataset.commentId = data.id;
+      item.innerHTML = '<img class="comment-avatar" src="' + (data.avatar || '') + '" alt=""><div class="comment-content"><div class="comment-meta"><strong>@' +
+        (data.username || data.author || '') + '</strong><span>now</span></div><p></p><div class="comment-reactions">' +
+        '<button class="comment-reaction comment-like" type="button" data-api-template="/api/comment/{id}/like/" aria-label="Like comment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 10.5v10h-4v-10h4Zm0 0 3.2-7c.7-.2 1.5.2 1.7.9l.8 3.1v3h5.3c1.4 0 2.5 1.2 2.3 2.6l-1 6.1a2.4 2.4 0 0 1-2.3 2H7.5"/></svg><span>0</span></button>' +
+        '<button class="comment-reaction comment-dislike" type="button" data-api-template="/api/comment/{id}/dislike/" aria-label="Dislike comment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 13.5v-10h-4v10h4Zm0 0 3.2 7c.7.2 1.5-.2 1.7-.9l.8-3.1v-3h5.3c1.4 0 2.5-1.2 2.3-2.6l-1-6.1a2.4 2.4 0 0 0-2.3-2H7.5"/></svg><span>0</span></button></div></div>';
+      item.querySelector('.comment-content p').textContent = data.text;
+      dialog.querySelector('.comment-list').appendChild(item);
       input.value = '';
     } catch (error) {
       alert(error.message);
+    } finally {
+      submitButton.disabled = false;
     }
   });
+});
+
+document.addEventListener('click', async function(event) {
+  const button = event.target.closest('.comment-reaction');
+  if (!button) return;
+  const item = button.closest('.comment-item');
+  const url = button.dataset.apiTemplate.replace('{id}', item.dataset.commentId);
+  button.disabled = true;
+  try {
+    const data = await apiPost(url);
+    if (button.classList.contains('comment-like') && typeof data.like_count !== 'undefined') button.querySelector('span').textContent = data.like_count;
+    if (button.classList.contains('comment-dislike') && typeof data.dislike_count !== 'undefined') button.querySelector('span').textContent = data.dislike_count;
+    button.classList.add('is-active');
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    button.disabled = false;
+  }
 });
 </script>
 {% endblock %}

@@ -157,7 +157,16 @@ class ConnectionRequest(models.Model):
         self.status = self.Status.DECLINED
         self.save(update_fields=("status", ))
 
+class PostComment(models.Model):
+    by = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="user_comment", null=True, blank=True)
+    comment = models.CharField(max_length=255)
+    at = models.DateTimeField(auto_now_add=True)
+    like = models.PositiveIntegerField(default=0)
+    dislike = models.PositiveIntegerField(default=0)
 
+
+    def __str__(self):
+        return f"{self.by} -> {self.comment}"
 
 class Post(models.Model):
     by = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="user_post")
@@ -167,23 +176,14 @@ class Post(models.Model):
     dislike = models.PositiveIntegerField(default=0)
     like_by = models.ManyToManyField(Profile, related_name="liked_by", blank=True)
     dislike_by = models.ManyToManyField(Profile, related_name="disliked_by", blank=True)
+    comments = models.ManyToManyField(PostComment, related_name="post_reply", null=True, blank=True)
 
 
     def __str__(self):
         return f"{self.by} -> {self.text}"
 
 
-class PostComment(models.Model):
-    by = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="user_comment")
-    to = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="comment_post")
-    comment = models.CharField(max_length=255)
-    at = models.DateTimeField(auto_now_add=True)
-    like = models.PositiveIntegerField(default=0)
-    dislike = models.PositiveIntegerField(default=0)
 
-
-    def __str__(self):
-        return f"{self.by} -> {self.to}"
 
 
 class PersonalChat(models.Model):
