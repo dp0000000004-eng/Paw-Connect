@@ -15,9 +15,6 @@ from .models import Contact
 from rest_framework.decorators import api_view, renderer_classes
 from rest_framework.renderers import TemplateHTMLRenderer, JSONRenderer
 from .serializers import FeedBackSerializer, ContactSerializer
-from rest_framework_xml.renderers import XMLRenderer
-from rest_framework_yaml.renderers import YAMLRenderer
-from rest_framework_csv.renderers import CSVRenderer
 from .throttles import ConttactTrottle, FeedBackTrottle
 from rest_framework.decorators import throttle_classes
 from core.models import Profile
@@ -122,6 +119,12 @@ def login_view(request):
             username=username,
             password=password
         )
+        if user:
+            profile = Profile.objects.get(user=user)
+        else:  messages.error(request,"Invalid Credentials! "); return redirect("user:login")
+        if profile.banned:
+            messages.error(request, message="Your account has been banned :(")
+            return redirect("user:login")
 
         if user is not None:
             login(
@@ -145,7 +148,7 @@ def login_view(request):
 
 
 @api_view(['GET', "POST"])
-@renderer_classes([TemplateHTMLRenderer, JSONRenderer, XMLRenderer, CSVRenderer, YAMLRenderer])
+@renderer_classes([TemplateHTMLRenderer, JSONRenderer])
 def about_view(request):
 
     hods = HOD_Model.objects.all()
@@ -161,7 +164,7 @@ def about_view(request):
 
 @api_view(['GET', 'POST'])
 @throttle_classes([FeedBackTrottle])
-@renderer_classes([TemplateHTMLRenderer, JSONRenderer, XMLRenderer, CSVRenderer, YAMLRenderer])
+@renderer_classes([TemplateHTMLRenderer, JSONRenderer])
 def feedback(request):
 
     if request.user.is_authenticated:
@@ -205,7 +208,7 @@ def logout_view(request):
 
 @api_view(['GET', 'POST'])
 @throttle_classes([ConttactTrottle])
-@renderer_classes([TemplateHTMLRenderer, JSONRenderer, XMLRenderer, CSVRenderer, YAMLRenderer])
+@renderer_classes([TemplateHTMLRenderer, JSONRenderer])
 def contact_view(request):
 
     contacts = Contact.objects.all()

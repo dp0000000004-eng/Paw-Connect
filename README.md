@@ -237,8 +237,3 @@ Open a pull request against `main`, add a concise summary, and request review be
 
 Made with paws, patience and Python by **PawBytes** 🐾
 
-- All page templates extend the shared `templates/layout.html` — don't create a separate layout per app
-- Keep static/template files namespaced under your app's own folder (e.g. `notices/templates/notices/`, `notices/static/notices/`)
-- Stuck for more than ~30 minutes? Ask the group instead of sitting on it
-- Never commit `.env`, `venv/`, or `db.sqlite3` — already excluded in `.gitignore`
-- Please request only help full commit .
