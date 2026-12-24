@@ -25,18 +25,7 @@ CAMPUS ───── COMMUNITY ───── CLARITY
 
 Paw-Connect brings scattered campus activities into a single, friendly web portal. Instead of relying only on notice boards, registers, result sheets, and separate conversations, users get role-based access to campus services and a shared community experience.
 
-The project combines practical college workflows with a social campus layer:
-
-- discover and connect with people across campus
-- share profile updates and posts
-- react to and comment on posts
-- access role-aware campus information
-- practise with Paw AI and receive instant AI feedback
-
-
----
-
-## What is inside
+## Screenshots
 
 | Area | Status | What it provides |
 |---|:---:|---|
@@ -57,32 +46,27 @@ Profiles, campus discovery, connection requests, posts, likes, dislikes and a re
 ### Role-aware portal
 Student, faculty and administrative experiences built around the needs of a college campus.
 
-### Paw AI
-A study assistant that helps students select a topic, receive practice questions and submit answers for AI feedback.
-
-### Modern responsive UI
-Django-rendered pages enhanced with HTML, CSS and JavaScript for desktop and mobile use.
-
----
+## Data Models (high level)
 
 ## Screenshots
 
-<div align="center">
+**exams**
+- `Exam` — subject, date, max_marks
+- `ExamResult` — student, exam
 
-### Home
-<img src="Screenshots/Home.png" alt="Paw-Connect home page" width="850">
-
-### About
-<img src="Screenshots/About.png" alt="Paw-Connect about page" width="850">
-
-### Paw AI
-<img src="Screenshots/PawAI.png" alt="Paw AI study assistant" width="850">
+**ai_assistant**
+- `Question` — topic, text, generated_at
+- `Answer` — question, student, answer_text, ai_feedback
 
 ### Login
 <img src="Screenshots/Login.png" alt="Paw-Connect login page" width="850">
 
-### Sign up
-<img src="Screenshots/CreateUser.png" alt="Paw-Connect sign up page" width="850">
+1. Student picks a topic (e.g. DBMS, OOP, Networking, IoT etc.)
+2. Django view calls the AI API with a prompt: *"Generate one interview question about {topic}"*
+3. Question is saved to DB and rendered on the page
+4. Student submits an answer
+5. Django sends the answer back to the AI API asking for feedback.
+6. Feedback is displayed and saved to `Answer` model
 
 </div>
 
@@ -90,16 +74,10 @@ Django-rendered pages enhanced with HTML, CSS and JavaScript for desktop and mob
 
 ## Technology
 
-- **Backend:** Django
-- **API and serializers:** Django REST Framework
-- **Templates:** Django templates
-- **Frontend:** HTML, CSS and JavaScript
-- **Local database:** SQLite
-- **Production database:** PostgreSQL
-- **AI:** External LLM/API integration
-- **Security:** Cloudflare Turnstile
-- **Static/production helpers:** WhiteNoise
-- **Deployment:** Render-ready configuration
+**Explicitly out of scope for this project:**
+- Mobile app
+- Real-time chat/notifications (WebSockets)
+- Any custom-trained ML model
 
 ---
 
@@ -259,4 +237,3 @@ Open a pull request against `main`, add a concise summary, and request review be
 
 Made with paws, patience and Python by **PawBytes** 🐾
 
-</div>
