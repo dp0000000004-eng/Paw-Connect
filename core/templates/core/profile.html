@@ -133,6 +133,7 @@
 .comment-dialog-shell { height:100%; display:grid; grid-template-rows:auto auto 1fr auto; min-height:0; }
 .comment-dialog-header { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--line); }
 .comment-dialog-header h2 { margin:0; font-size:18px; }
+.comment-dialog-drag-handle { display:none; }
 .comment-dialog-close { width:36px; height:36px; border:0; border-radius:50%; background:#f1f5f9; color:#334155; font-size:26px; line-height:1; cursor:pointer; }
 .comment-post-preview { padding:12px 18px; border-bottom:1px solid var(--line); }
 .comment-post-preview strong { font-size:13px; }
@@ -154,8 +155,21 @@
 .comment-dialog-compose input { flex:1; min-width:0; border:1px solid #cfd6e1; border-radius:999px; padding:9px 13px; font:inherit; outline:none; }
 .comment-dialog-compose input:focus { border-color:#93b4fb; box-shadow:0 0 0 3px rgba(37,99,235,.1); }
 @media(max-width:620px){
-  .comment-dialog { width:100%; height:min(78dvh,680px); max-height:78dvh; margin:auto 0 0; align-self:end; border-left:0; border-top:1px solid var(--line); border-radius:18px 18px 0 0; }
-  .comment-dialog-shell { height:min(78dvh,680px); }
+  .comment-dialog {
+    inset:auto 0 0 0; width:100%; max-width:none; height:92dvh; max-height:92dvh;
+    margin:0; border:0; border-top:1px solid var(--line); border-radius:16px 16px 0 0;
+  }
+  .comment-dialog-shell { height:100%; grid-template-rows:auto 1fr auto; }
+  .comment-dialog-header { position:relative; justify-content:center; min-height:51px; padding:18px 44px 10px; }
+  .comment-dialog-header h2 { font-size:16px; }
+  .comment-dialog-drag-handle { display:block; position:absolute; top:6px; left:50%; width:36px; height:4px; border-radius:999px; background:#cbd5e1; transform:translateX(-50%); }
+  .comment-dialog-close { position:absolute; right:8px; top:10px; background:transparent; font-size:28px; }
+  .comment-post-preview { display:none; }
+  .comment-list { padding:4px 14px calc(12px + env(safe-area-inset-bottom)); overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+  .comment-dialog-compose { gap:8px; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); }
+  .comment-dialog-compose .comment-avatar { width:32px; height:32px; }
+  .comment-dialog-compose input { height:38px; border:1px solid #d1d5db; border-radius:999px; padding:8px 12px; background:transparent; }
+  .comment-send { padding:8px 6px; background:transparent; color:#0095f6; }
 }
 @keyframes likePop { 0%{transform:scale(.8) rotate(-8deg)} 55%{transform:scale(1.22) rotate(7deg)} 100%{transform:scale(1) rotate(0)} }
 @keyframes sparkle { 0%{opacity:1;transform:scale(.35)} 100%{opacity:0;transform:scale(1.55) translateY(-8px)} }
