@@ -205,11 +205,15 @@ a { color: inherit; }
     animation: profileRingOrbit 3.8s linear infinite;
     z-index: 2;
 }
+.profile-avatar-ring::after,
+.public-avatar-ring::after { display:none; }
+.profile-avatar-ring::before,
+.public-avatar-ring::before { animation:none; }
 .avatar-ring .avatar { position: relative; z-index: 1; }
 .profile-avatar-ring { --ring-size: 140px; margin-top:-70px; }
-.profile-avatar-ring .profile-avatar { width:124px !important; height:124px !important; margin:0 !important; position:relative; z-index:1; }
+.profile-avatar-ring .profile-avatar { width:124px !important; height:124px !important; margin:0 !important; position:relative; z-index:1; border-radius:50%; }
 .public-avatar-ring { --ring-size: 144px; margin-top:-72px; }
-.public-avatar-ring .public-avatar { width:128px !important; height:128px !important; margin:0 !important; position:relative; z-index:1; }
+.public-avatar-ring .public-avatar { width:128px !important; height:128px !important; margin:0 !important; position:relative; z-index:1; border-radius:50%; }
 @keyframes profileRingSpin { to { transform:rotate(360deg); } }
 @keyframes profileRingOrbit { to { transform:rotate(360deg); } }
 @media(max-width:620px){
