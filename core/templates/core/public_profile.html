@@ -139,22 +139,47 @@
   .post-action{flex:1;min-width:0;padding:7px 5px;gap:5px}
   .post-action.comment{flex:1.35}
 }
-@media (prefers-reduced-motion:reduce){.post-action,.post-action.like.just-liked,.public-profile> .card,.public-streak{animation:none!important}.post-action.like.just-liked::before,.post-action.like.just-liked::after{display:none}}
+.public-role-faculty { --role-accent:#0f766e; --role-accent-soft:rgba(15,118,110,.12); }
+.public-role-hod { --role-accent:#7c3aed; --role-accent-soft:rgba(124,58,237,.14); }
+.public-role-principal { --role-accent:#b45309; --role-accent-soft:rgba(180,83,9,.14); }
+.public-role-faculty> .card { border-left:5px solid var(--role-accent);border-radius:18px 18px 18px 6px; }
+.public-role-faculty .public-cover { height:155px;background:linear-gradient(135deg,#134e4a,#0f766e 55%,#5eead4); }
+.public-role-faculty .public-avatar { border-radius:50%; }
+.public-role-faculty .public-bio { border-top-color:var(--role-accent);background:var(--role-accent-soft);padding:18px;border-radius:0 12px 12px 0; }
+.public-role-faculty .public-posts,.public-role-faculty .comment-dialog { border-top:3px solid var(--role-accent); }
+.public-role-hod> .card { border-top:5px solid var(--role-accent);border-radius:6px 24px 24px 24px; }
+.public-role-hod .public-cover { height:190px;background:linear-gradient(112deg,#312e81,#7c3aed 58%,#c4b5fd); }
+.public-role-hod .public-heading h1 { font-size:36px;letter-spacing:-.045em; }
+.public-role-hod .public-posts,.public-role-hod .comment-dialog { border-left:3px solid var(--role-accent); }
+.public-role-principal { max-width:900px; }
+.public-role-principal> .card { border:1px solid rgba(180,83,9,.48);box-shadow:0 20px 55px rgba(180,83,9,.14); }
+.public-role-principal .public-cover { height:210px;background:linear-gradient(120deg,#422006,#92400e 52%,#d97706); }
+.public-role-principal .public-heading h1 { font-family:Georgia,serif;font-size:38px; }
+.public-role-principal .role { color:var(--role-accent);letter-spacing:.08em;text-transform:uppercase; }
+.public-role-principal .public-bio { border-top:1px solid rgba(180,83,9,.38);border-radius:12px;background:var(--role-accent-soft);padding:18px; }
+.public-role-principal .public-posts,.public-role-principal .comment-dialog { border-top:1px solid var(--role-accent); }
+.public-role-faculty .comment-dialog-compose input:focus,.public-role-hod .comment-dialog-compose input:focus,.public-role-principal .comment-dialog-compose input:focus { border-color:var(--role-accent);box-shadow:0 0 0 3px var(--role-accent-soft); }
+.public-role-faculty .comment-reaction.is-active,.public-role-hod .comment-reaction.is-active,.public-role-principal .comment-reaction.is-active { color:var(--role-accent); }
+@media(max-width:620px){
+  .public-role-hod .public-heading h1,.public-role-principal .public-heading h1{font-size:30px}
+  .public-role-hod .public-cover,.public-role-principal .public-cover{height:160px}
+}
+@media (prefers-reduced-motion:reduce){.post-action,.post-action.like.just-liked,.public-profile> .card,.public-streak{animation:none!important;transition:none!important}.post-action.like.just-liked::before,.post-action.like.just-liked::after{display:none}}
 </style>
 {% endblock %}
 {% block content %}
-<main class="page public-profile{% if banned %} banned-profile{% endif %}">
+<main class="page public-profile public-role-{{ profile.role }}{% if banned %} banned-profile{% endif %}">
   <section class="card {% if login_streak >= 30 %}streak-final-boss{% elif login_streak >= 21 %}streak-mythic{% elif login_streak >= 14 %}streak-legendary{% elif login_streak >= 7 %}streak-hot{% elif login_streak >= 3 %}streak-warm{% elif login_streak > 0 %}streak-spark{% endif %}">
     <div class="public-cover"></div>
     <div class="public-body">
       {% if banned %}
-        <span class="public-avatar-ring {% if login_streak >= 30 %}ring-final-boss{% elif login_streak >= 21 %}ring-mythic{% elif login_streak >= 14 %}ring-legendary{% elif login_streak >= 7 %}ring-hot{% elif login_streak >= 3 %}ring-warm{% endif %}"><img class="public-avatar" src="{{ profile.avatar_url }}" alt="**********"></span>
+        <img class="public-avatar" src="{{ profile.avatar_url }}" alt="**********">
       {% else %}
         {% if profile.user.is_staff %}
-        <span class="public-avatar-ring {% if login_streak >= 30 %}ring-final-boss{% elif login_streak >= 21 %}ring-mythic{% elif login_streak >= 14 %}ring-legendary{% elif login_streak >= 7 %}ring-hot{% elif login_streak >= 3 %}ring-warm{% endif %}"><img class="public-avatar" src="{{ profile.admin_profile }}" alt="{{ profile.name }}"></span>
+        <img class="public-avatar" src="{{ profile.admin_profile }}" alt="{{ profile.name }}">
 
         {% else %}
-        <span class="public-avatar-ring {% if login_streak >= 30 %}ring-final-boss{% elif login_streak >= 21 %}ring-mythic{% elif login_streak >= 14 %}ring-legendary{% elif login_streak >= 7 %}ring-hot{% elif login_streak >= 3 %}ring-warm{% endif %}"><img class="public-avatar" src="{{ profile.avatar_url }}" alt="{{ profile.name }}"></span>
+        <img class="public-avatar" src="{{ profile.avatar_url }}" alt="{{ profile.name }}">
 
         {% endif %}
       {% endif %}

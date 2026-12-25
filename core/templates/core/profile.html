@@ -187,20 +187,53 @@
   .profile-layout{gap:14px}
   .profile-layout>.card-section,.profile-side .card-section{padding:16px}
 }
-@media (prefers-reduced-motion:reduce){.post-action,.post-action.like.just-liked,.streak-badge,.streak-badge .streak-icon,.profile-hero{animation:none!important}.post-action.like.just-liked::before,.post-action.like.just-liked::after{display:none}}
+.role-profile-faculty { --role-accent:#0f766e; --role-accent-soft:rgba(15,118,110,.12); }
+.role-profile-hod { --role-accent:#7c3aed; --role-accent-soft:rgba(124,58,237,.14); }
+.role-profile-principal { --role-accent:#b45309; --role-accent-soft:rgba(180,83,9,.14); }
+.role-profile-faculty .profile-hero { border-left:5px solid var(--role-accent);border-radius:18px 18px 18px 6px; }
+.role-profile-faculty .cover { height:145px;background:linear-gradient(135deg,#134e4a,#0f766e 55%,#5eead4); }
+.role-profile-faculty .profile-avatar { border-radius:50%; }
+.role-profile-faculty .profile-bio { border-left-color:var(--role-accent);background:var(--role-accent-soft); }
+.role-profile-faculty .card-section,.role-profile-faculty .comment-dialog { border-top:3px solid var(--role-accent); }
+.role-profile-hod .profile-layout { grid-template-columns:330px minmax(0,1fr); }
+.role-profile-hod .profile-main { grid-column:2; }
+.role-profile-hod .profile-side { grid-column:1;grid-row:1; }
+.role-profile-hod .profile-hero { border-top:5px solid var(--role-accent);border-radius:6px 24px 24px 24px; }
+.role-profile-hod .cover { height:190px;background:linear-gradient(112deg,#312e81,#7c3aed 58%,#c4b5fd); }
+.role-profile-hod .profile-name-row h1 { font-size:36px;letter-spacing:-.045em; }
+.role-profile-hod .card-section,.role-profile-hod .comment-dialog { border-left:3px solid var(--role-accent); }
+.role-profile-principal .profile-layout { grid-template-columns:minmax(0,1fr) 360px;gap:26px; }
+.role-profile-principal .profile-hero { border:1px solid rgba(180,83,9,.48);box-shadow:0 20px 55px rgba(180,83,9,.14); }
+.role-profile-principal .cover { height:210px;background:linear-gradient(120deg,#422006,#92400e 52%,#d97706); }
+.role-profile-principal .profile-content { padding-left:34px;padding-right:34px; }
+.role-profile-principal .profile-name-row h1 { font-family:Georgia,serif;font-size:38px; }
+.role-profile-principal .role { color:var(--role-accent);letter-spacing:.08em;text-transform:uppercase; }
+.role-profile-principal .profile-bio { border-left:0;border-top:1px solid rgba(180,83,9,.38);border-radius:12px;background:var(--role-accent-soft); }
+.role-profile-principal .card-section,.role-profile-principal .comment-dialog { border-top:1px solid var(--role-accent);box-shadow:0 12px 36px rgba(180,83,9,.08); }
+.role-profile-faculty .comment-dialog-compose input:focus,.role-profile-hod .comment-dialog-compose input:focus,.role-profile-principal .comment-dialog-compose input:focus { border-color:var(--role-accent);box-shadow:0 0 0 3px var(--role-accent-soft); }
+.role-profile-faculty .comment-reaction.is-active,.role-profile-hod .comment-reaction.is-active,.role-profile-principal .comment-reaction.is-active { color:var(--role-accent); }
+@media(max-width:860px){
+  .role-profile-hod .profile-layout,.role-profile-principal .profile-layout{grid-template-columns:1fr}
+  .role-profile-hod .profile-main,.role-profile-hod .profile-side{grid-column:auto;grid-row:auto}
+}
+@media(max-width:620px){
+  .role-profile-faculty .profile-hero{border-left-width:4px}
+  .role-profile-hod .profile-name-row h1,.role-profile-principal .profile-name-row h1{font-size:30px}
+  .role-profile-principal .profile-content{padding-left:18px;padding-right:18px}
+  .role-profile-hod .cover,.role-profile-principal .cover{height:160px}
+}
+@media (prefers-reduced-motion:reduce){.post-action,.post-action.like.just-liked,.streak-badge,.streak-badge .streak-icon,.profile-hero{animation:none!important;transition:none!important}.post-action.like.just-liked::before,.post-action.like.just-liked::after{display:none}}
 </style>
 {% endblock %}
 {% block content %}
-<main class="page">
-  <div class="profile-layout">
+<main class="page role-profile role-profile-{{ profile.role }}">
+  <div class="profile-layout" data-role="{{ profile.role }}">
     <div class="profile-main">
       <section class="card profile-hero {% if login_streak >= 30 %}streak-final-boss{% elif login_streak >= 21 %}streak-mythic{% elif login_streak >= 14 %}streak-legendary{% elif login_streak >= 7 %}streak-hot{% elif login_streak >= 3 %}streak-warm{% elif login_streak > 0 %}streak-spark{% endif %}">
         <div class="cover"></div>
         <div class="profile-content">
 
-          <span class="profile-avatar-ring {% if login_streak >= 30 %}ring-final-boss{% elif login_streak >= 21 %}ring-mythic{% elif login_streak >= 14 %}ring-legendary{% elif login_streak >= 7 %}ring-hot{% elif login_streak >= 3 %}ring-warm{% endif %}">
-            <img class="profile-avatar" src="{{ user_avatar }}" alt="{{ profile.name }}">
-          </span>
+          <img class="profile-avatar" src="{{ user_avatar }}" alt="{{ profile.name }}">
           <div class="profile-name-row">
             <div>
               <h1>{{ profile.name }}</h1>
