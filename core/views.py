@@ -179,15 +179,14 @@ def accept_request(request, req_id):
     print(request.user.profile.id, req_id)
     req = ConnectionRequest.objects.get(id=req_id, recipient_id=request.user.profile.id)
     req.accept()
-    return redirect(request.META.get("HTTP_REFERER") or "core:user_profile")
+    return JsonResponse({"message":"accepted"}, status=201)
 
 
 @login_required
 def reject_request(request, req_id):
     req = ConnectionRequest.objects.get(id=req_id, recipient_id=request.user.profile.id)
-    print(req)
     req.reject()
-    return redirect(request.META.get("HTTP_REFERER") or "core:user_profile")
+    return JsonResponse({"message":"rejected"}, status=201)
 
 
 @login_required
