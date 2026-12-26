@@ -67,23 +67,12 @@
       </div>
       <p class="empty discover-empty" id="discover-empty"{% if profiles %} style="display:none"{% endif %}>{% if query %}No users match your search.{% else %}No users to discover right now.{% endif %}</p>
 
-    <nav class="pagination-row" id="pagination" aria-label="Search results pages">
-      {% if profiles.has_previous or profiles.has_next %}
-        {% if profiles.has_previous %}
-          <a class="btn" href="?q={{ query|urlencode }}&amp;page={{ profiles.previous_page_number }}">Previous</a>
-        {% endif %}
-        {% if profiles.has_next %}
-          <a class="btn" href="?q={{ query|urlencode }}&amp;page={{ profiles.next_page_number }}">Next</a>
-        {% endif %}
-      {% endif %}
-    </nav>
   </section>
 </main>
 <script>
   const searchInput = document.getElementById("people-search");
   const grid = document.getElementById("people-grid");
   const emptyMessage = document.getElementById("discover-empty");
-  const pagination = document.getElementById("pagination");
   let searchTimer;
 
   function createProfileCard(profile) {

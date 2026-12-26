@@ -237,8 +237,57 @@ class AccountViewTests(TestCase):
             {"username": "tester", "password": "wrong"},
         )
 
+        self.assertRedirects(response, reverse("user:login"), fetch_redirect_response=False)
+        follow_response = self.client.get(reverse("user:login"))
+        self.assertContains(follow_response, "Invalid Credentials")
+
+    def test_banned_user_cannot_login(self):
+        self.user.profile.banned = True
+        self.user.profile.save(update_fields=("banned",))
+
+        response = self.client.post(
+            reverse("user:login"),
+            {"username": "tester", "password": "secret123"},
+        )
+
+        self.assertRedirects(response, reverse("user:login"), fetch_redirect_response=False)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_login_treats_injection_payload_as_literal_credentials(self):
+        response = self.client.post(
+            reverse("user:login"),
+            {"username": "' OR 1=1 --", "password": "' OR 1=1 --"},
+        )
+
+        self.assertRedirects(response, reverse("user:login"), fetch_redirect_response=False)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    @patch("accounts.views.send_welcome_email")
+    def test_create_account_rejects_missing_required_fields(self, send_welcome_email):
+        before = User.objects.count()
+
+        response = self.client.post(reverse("user:create_account"), {})
+
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Invalid Credentials")
+        self.assertContains(response, "Username, email, and password are required.")
+        self.assertEqual(User.objects.count(), before)
+        send_welcome_email.assert_not_called()
+
+    def test_feedback_rejects_empty_or_overlong_description(self):
+        self.client.force_login(self.user)
+
+        empty_response = self.client.post(
+            reverse("user:feedback"),
+            {"description": "   "},
+        )
+        long_response = self.client.post(
+            reverse("user:feedback"),
+            {"description": "x" * 1001},
+        )
+
+        self.assertEqual(empty_response.status_code, 400)
+        self.assertEqual(long_response.status_code, 400)
+        self.assertFalse(FeedBack.objects.filter(description="   ").exists())
 
     def test_logout_requires_login_and_clears_session(self):
         protected_response = self.client.get(reverse("user:logout"))
