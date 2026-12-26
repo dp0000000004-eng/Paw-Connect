@@ -4,6 +4,10 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.db import IntegrityError, transaction
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from .models import HOD_Model, FeedBack
 import os
 import logging
@@ -37,9 +41,18 @@ def createAccount(request):
             
             if request.method == "POST":
 
-                username = request.POST.get('username')
-                email = request.POST.get('email')
-                raw_password = request.POST.get('password')
+                username = (request.POST.get('username') or "").strip()
+                email = (request.POST.get('email') or "").strip()
+                raw_password = request.POST.get('password') or ""
+
+                if not username or not email or not raw_password:
+                    messages.error(request, "Username, email, and password are required.")
+                    return render(request, 'create_acc.html')
+                try:
+                    validate_email(email)
+                except ValidationError:
+                    messages.error(request, "Enter a valid email address.")
+                    return render(request, 'create_acc.html')
 
                 user = User(
                     username=username,
@@ -177,6 +190,23 @@ def feedback(request):
             username = user
 
             description = request.POST.get('description')
+            if not isinstance(description, str) or not description.strip():
+                messages.error(request, "Feedback description is required.")
+                feedbacks = FeedBack.objects.all()
+                return Response(
+                    {"feedbacks": FeedBackSerializer(feedbacks, many=True).data},
+                    template_name="feedback.html",
+                    status=400,
+                )
+            description = description.strip()
+            if len(description) > 1000:
+                messages.error(request, "Feedback description is too long.")
+                feedbacks = FeedBack.objects.all()
+                return Response(
+                    {"feedbacks": FeedBackSerializer(feedbacks, many=True).data},
+                    template_name="feedback.html",
+                    status=400,
+                )
 
             feedback = FeedBack(
                 user=username,
@@ -185,9 +215,14 @@ def feedback(request):
 
             feedback.save()
 
-            return redirect(
-                request.META.get("HTTP_REFERER" or "user:home")
-            )
+            referer = request.META.get("HTTP_REFERER")
+            if referer and url_has_allowed_host_and_scheme(
+                referer,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return redirect(referer)
+            return redirect(reverse("user:home"))
 
     feedbacks = FeedBack.objects.all()
     feedbacksSerializer = FeedBackSerializer(feedbacks, many=True)

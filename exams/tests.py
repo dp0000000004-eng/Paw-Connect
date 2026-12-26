@@ -283,3 +283,22 @@ class ExamViewTests(TestCase):
             with self.subTest(url_name=url_name):
                 response = self.client.get(reverse(url_name))
                 self.assertEqual(response.status_code, 200)
+
+    def test_resource_routes_treat_injection_style_ids_as_literal(self):
+        response = self.client.get("/exams/study-note/1%20OR%201=1")
+
+        self.assertIn(response.status_code, (404, 200))
+
+    def test_revision_post_requires_valid_serialized_input(self):
+        response = self.client.post(
+            reverse("exam:post_revision"),
+            data=[{"link": ["not-a-resource"]}],
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_previous_paper_post_route_is_not_available(self):
+        response = self.client.post("/exams/previous-post/")
+
+        self.assertEqual(response.status_code, 404)

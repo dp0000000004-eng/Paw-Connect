@@ -161,3 +161,22 @@ class ChatViewTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertFalse(Chat.objects.filter(prompt="Explain indexes").exists())
         self.assertIn("chats", response.json())
+
+    @patch("ai_assistant.views.OpenAI")
+    def test_chat_post_treats_sql_injection_text_as_literal_prompt(self, openai):
+        chunk = MagicMock()
+        chunk.choices = [MagicMock()]
+        chunk.choices[0].delta.content = "No records exposed."
+        chunk.choices[0].delta.reasoning_content = None
+        openai.return_value.chat.completions.create.return_value = [chunk]
+        self.client.force_login(self.user)
+        payload = "' OR 1=1 --"
+
+        response = self.client.post(
+            reverse("ai:ai_view"),
+            {"prompt": payload},
+            HTTP_ACCEPT="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(Chat.objects.filter(prompt=payload, user=self.user).exists())

@@ -14,6 +14,8 @@ from dotenv import load_dotenv
 from rest_framework.decorators import throttle_classes
 from django.contrib import messages
 from .throttles import AIPromptThrottle
+from better_profanity import profanity
+from django.http import JsonResponse
 
 load_dotenv()
 
@@ -47,6 +49,8 @@ def chat(request):
         try:
             chat = Chat()
             prompt = request.POST.get('prompt')
+            if profanity.contains_profanity(prompt):
+                return JsonResponse({"error":"your prompt contains sensitive words"}, status=409)
 
             if not prompt:
                 raise ValueError("Prompt is required.")
