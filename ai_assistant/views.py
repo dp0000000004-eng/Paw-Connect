@@ -125,7 +125,7 @@ def chat(request):
                         "content": prompt
                     }
                 ],
-                temperature=1,
+                temperature=0.2,
                 top_p=0.95,
                 max_tokens=1384,
                 extra_body={"chat_template_kwargs": {"enable_thinking": True}},
